@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorMessage } from '../api.js';
 import { suggestNames } from '../similar.js';
 
@@ -7,6 +7,10 @@ const TYPES = [
   { value: 'SUPPLEMENT', label: '영양제', placeholder: '예: 종합비타민' },
   { value: 'FOOD', label: '음식', placeholder: '예: 맥주' },
 ];
+
+// 자동 검색: 입력이 이 시간(ms)만큼 멈추면 검색한다 (디바운스). 글자마다 공공 API를 부르지 않게
+const AUTO_SEARCH_DELAY = 300;
+const AUTO_SEARCH_MIN_LENGTH = 2;
 
 // 지금까지 검색해서 본 이름을 브라우저에 기억해 두고, 비슷한 이름 추천에 쓴다
 const NAMES_KEY = 'mixsmith.names';
@@ -20,6 +24,7 @@ const saveNames = (names) => {
 /**
  * 품목 검색. actions = [{ label, onClick(product) }] 로 결과마다 버튼을 붙인다.
  * 음식 탭에서는 키워드 빠른 선택(kw:{id})도 보여준다.
+ * - 입력이 0.3초 멈추면 자동으로 검색해 결과 목록을 보여 준다 (검색 버튼·엔터는 바로 검색).
  * - 입력하는 동안 비슷한 이름을 칩으로 추천한다.
  * - 결과에서 품목을 하나 고르면 결과 목록을 닫는다.
  */
@@ -32,6 +37,8 @@ export default function ProductSearch({ actions }) {
   const [error, setError] = useState('');
   const [names, setNames] = useState(loadNames);
   const [showSuggest, setShowSuggest] = useState(true);
+  // 마지막으로 보낸 검색 번호. 늦게 도착한 예전 검색 결과가 최신 결과를 덮어쓰지 않게 한다
+  const lastRequest = useRef(0);
 
   useEffect(() => {
     api.get('/food-keywords').then((res) => setKeywords(res.data)).catch(() => setKeywords([]));
@@ -53,10 +60,12 @@ export default function ProductSearch({ actions }) {
 
   const runSearch = async (query) => {
     if (!query.trim()) return;
+    const requestId = ++lastRequest.current;
     setLoading(true);
     setError('');
     try {
-      const res = await api.get('/products/search', { params: { type, q: query } });
+      const res = await api.get('/products/search', { params: { type, q: query.trim() } });
+      if (requestId !== lastRequest.current) return; // 더 최근 검색이 있으면 이 결과는 버린다
       setResults(res.data);
       remember(res.data);
       if (res.data.length === 0) {
@@ -66,12 +75,29 @@ export default function ProductSearch({ actions }) {
         setShowSuggest(false);
       }
     } catch (err) {
+      if (requestId !== lastRequest.current) return;
       setResults([]);
       setError(errorMessage(err));
     } finally {
-      setLoading(false);
+      if (requestId === lastRequest.current) setLoading(false);
     }
   };
+
+  // 디바운스: 입력이 바뀔 때마다 타이머를 새로 걸고, 0.3초 안에 또 바뀌면 이전 타이머를 취소한다
+  useEffect(() => {
+    const query = q.trim();
+    if (query.length < AUTO_SEARCH_MIN_LENGTH) {
+      lastRequest.current++; // 진행 중이던 검색 결과도 무시
+      setResults([]);
+      setError('');
+      setLoading(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => runSearch(query), AUTO_SEARCH_DELAY);
+    return () => clearTimeout(timer);
+    // runSearch는 매 렌더마다 새로 만들어지므로 의존성에서 뺀다 (q, type이 바뀔 때만 검색)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, type]);
 
   const search = (e) => {
     e.preventDefault();
@@ -79,8 +105,7 @@ export default function ProductSearch({ actions }) {
   };
 
   const pick = (name) => {
-    setQ(name);
-    runSearch(name);
+    setQ(name); // 입력이 바뀌면 자동 검색이 돈다
   };
 
   // 결과에서 품목을 하나 고르면 동작을 실행하고 결과 목록을 닫는다

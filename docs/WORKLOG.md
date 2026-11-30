@@ -19,6 +19,7 @@
 | SH0315 | `fix/ingredient-normalize` | 성분명 정규화: 제형·가공 단어(granules, micronized, coated, powder 등)와 함량 숫자, bisulfate 염을 떼고 비교해 같은 성분 중복을 놓치지 않게 함 | 이미 DB에 저장된 약은 그 약을 한 번 다시 검색해야 새 기준으로 바뀜(판정은 DB 값을 씀). 확인 못 함: Windows |
 | SH0315 | `fix/dur-taboo-ingredient` | DUR 병용금기를 성분 기준 API(`DURIrdntInfoService03`)로 전환. 전체 성분 쌍(약 1,800줄, 삭제 규칙 제외)을 처음 한 번 받아 캐시하고 담은 약끼리 양방향·복합 규칙까지 비교. `[{item:{}}]` 응답 모양 처리 추가 | 키에 **DUR 성분정보 활용신청** 필요. 첫 판정만 약 2.5초(이후 캐시). 확인함: 케토롤락+피록시캄/아스피린/이부프로펜, 클래리스로마이신+심바스타틴 = 위험, 아스피린+아세트아미노펜 = 안전. 확인 못 함: Windows, 화면에서 직접 클릭 |
 | SH0315 | `feature/hide-user-role` | 상단 사용자 표시: 일반 회원은 닉네임만, 관리자만 `(ADMIN)` 표시 (`frontend/src/App.jsx`) | `npm run build` 통과. 관리자 표시는 화면에서 확인함 |
+| SH0315 | `feature/search-autocomplete` | 검색창 자동 검색: 입력이 0.3초 멈추면 검색 버튼 없이 결과 목록 표시(디바운스, 2글자 이상). 늦게 도착한 예전 검색 결과는 버림 (`frontend/src/components/ProductSearch.jsx`) | `npm run build` 통과. 화면에서 '클래리시드' 빠르게 입력 시 검색 요청 1번만 나가는 것 확인. 비슷한 이름 추천(칩)은 그대로 둠. 확인 못 함: Windows |
 
 ## 아이디어 · 할 일
 
