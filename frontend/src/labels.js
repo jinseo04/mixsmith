@@ -1,0 +1,17 @@
+// 서버의 영문 값(enum)을 화면용 한글로 바꾸는 표. 여러 화면에서 같이 쓴다.
+
+export const LEVEL = {
+  DANGER: { label: '위험', cls: 'danger' },
+  CAUTION: { label: '주의', cls: 'caution' },
+  SAFE: { label: '안전', cls: 'safe' },
+};
+
+/** 모든 공공 API를 확인하지 못했고(complete=false) 문제도 없으면 '안전'이 아니라 '일부 확인 불가' (팀 규칙) */
+export const UNKNOWN = { label: '일부 확인 불가', cls: 'unknown' };
+
+export function levelOf(overallLevel, complete, issueCount) {
+  if (complete === false && (issueCount === 0 || overallLevel === 'SAFE')) return UNKNOWN;
+  return LEVEL[overallLevel] || UNKNOWN;
+}
+
+export const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };

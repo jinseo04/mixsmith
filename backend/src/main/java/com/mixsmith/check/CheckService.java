@@ -116,7 +116,7 @@ public class CheckService {
         if (memberId != null && !products.isEmpty()) {
             String names = products.get(0).getName() + (products.size() > 1 ? " 외 " + (products.size() - 1) : "");
             CheckHistory saved = checkHistoryRepository.save(CheckHistory.create(
-                    memberRepository.getReferenceById(memberId), response.overallLevel(), names, toJson(response)));
+                    memberRepository.getReferenceById(memberId), response.overallLevel(), response.complete(), names, toJson(response)));
             response = response.withHistoryId(saved.getId());
         }
         return response;

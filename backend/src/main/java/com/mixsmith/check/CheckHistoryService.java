@@ -22,7 +22,7 @@ public class CheckHistoryService {
     @Transactional(readOnly = true)
     public List<HistorySummary> list(Long memberId) {
         return repository.findByMemberIdOrderByIdDesc(memberId).stream()
-                .map(h -> new HistorySummary(h.getId(), h.getOverallLevel(), h.getProductNames(), h.getCreatedAt()))
+                .map(h -> new HistorySummary(h.getId(), h.getOverallLevel(), isComplete(h), h.getProductNames(), h.getCreatedAt()))
                 .toList();
     }
 
@@ -43,6 +43,19 @@ public class CheckHistoryService {
         }
     }
 
-    public record HistorySummary(Long id, RiskLevel overallLevel, String productNames, LocalDateTime createdAt) {
+    /** complete 칸이 없던 때 저장된 기록은 저장해 둔 응답 JSON의 complete 값을 쓴다 */
+    private boolean isComplete(CheckHistory h) {
+        if (h.getComplete() != null) {
+            return h.getComplete();
+        }
+        try {
+            return objectMapper.readTree(h.getResultText()).path("complete").asBoolean(true);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /** complete=false이고 overallLevel=SAFE면 화면에서 '일부 확인 불가'로 표시한다 */
+    public record HistorySummary(Long id, RiskLevel overallLevel, boolean complete, String productNames, LocalDateTime createdAt) {
     }
 }

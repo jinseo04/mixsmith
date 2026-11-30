@@ -37,6 +37,9 @@ button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary { background: var(--brand); color: #fff; border-color: var(--brand); width: 100%; margin-top: 12px; }
 button.link { border: 0; background: none; color: var(--brand); padding: 4px 6px; }
+button.link.danger { color: var(--danger); }
+.table tr.editing td { background: #eef4ff; }
+.field select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47, 111, 222, .15); }
 button.mini { padding: 2px 8px; font-size: 12px; margin-left: 4px; }
 input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
 

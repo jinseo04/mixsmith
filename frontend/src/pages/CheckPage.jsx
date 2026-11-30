@@ -3,9 +3,9 @@ import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import ProductSearch from '../components/ProductSearch.jsx';
 import ResultView from '../components/ResultView.jsx';
+import { TYPE_LABEL } from '../labels.js';
 import { shortName, useToast } from '../components/Toast.jsx';
 
-const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
 /** 01~03 화면: 검색해서 담고 → 판정. 비회원도 가능 (회원이면 기록 저장) */
 export default function CheckPage() {

@@ -2,18 +2,23 @@ import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../api.js';
 import ProductSearch from '../components/ProductSearch.jsx';
 import ResultView from '../components/ResultView.jsx';
+import { TYPE_LABEL } from '../labels.js';
 import { useToast } from '../components/Toast.jsx';
 
-const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
 /** 06 화면: 내 복용 목록 (USER) */
 export default function MyItemsPage() {
   const [items, setItems] = useState([]);
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(false); // 판정 중에는 버튼을 막아 기록이 중복 저장되지 않게
   const toast = useToast();
 
-  const load = () => api.get('/me/items').then((res) => setItems(res.data)).catch((err) => setMessage(errorMessage(err)));
+  const load = () => api.get('/me/items')
+    .then((res) => setItems(res.data))
+    .catch((err) => setMessage(errorMessage(err)))
+    .finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
   const add = async (p) => {
@@ -37,13 +42,17 @@ export default function MyItemsPage() {
   };
 
   const checkAll = async () => {
+    if (checking) return;
     setMessage('');
     setResult(null);
+    setChecking(true);
     try {
       const res = await api.post('/me/items/check');
       setResult(res.data);
     } catch (err) {
       setMessage(errorMessage(err));
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -52,6 +61,8 @@ export default function MyItemsPage() {
       <ProductSearch actions={[{ label: '내 목록에 추가', onClick: add }]} />
       <section className="card">
         <h2>내 복용 목록 ({items.length})</h2>
+        {loading && <p className="muted">불러오는 중…</p>}
+        {!loading && items.length === 0 && <p className="muted">아직 없어요. 왼쪽에서 검색해 '내 목록에 추가'를 눌러 주세요.</p>}
         <ul className="list">
           {items.map((it) => (
             <li key={it.id}>
@@ -63,7 +74,9 @@ export default function MyItemsPage() {
             </li>
           ))}
         </ul>
-        <button className="primary" disabled={items.length < 2} onClick={checkAll}>내 목록 전체 판정</button>
+        <button className="primary" disabled={items.length < 2 || checking} onClick={checkAll}>
+          {checking ? '판정 중… (공공 API 조회)' : '내 목록 전체 판정'}
+        </button>
         {message && <p className="error">{message}</p>}
         <ResultView result={result} />
       </section>
