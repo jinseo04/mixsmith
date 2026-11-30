@@ -19,6 +19,7 @@
 | SH0315 | `fix/ingredient-normalize` | 성분명 정규화: 제형·가공 단어(granules, micronized, coated, powder 등)와 함량 숫자, bisulfate 염을 떼고 비교해 같은 성분 중복을 놓치지 않게 함 | 이미 DB에 저장된 약은 그 약을 한 번 다시 검색해야 새 기준으로 바뀜(판정은 DB 값을 씀). 확인 못 함: Windows |
 | SH0315 | `fix/dur-taboo-ingredient` | DUR 병용금기를 성분 기준 API(`DURIrdntInfoService03`)로 전환. 전체 성분 쌍(약 1,800줄, 삭제 규칙 제외)을 처음 한 번 받아 캐시하고 담은 약끼리 양방향·복합 규칙까지 비교. `[{item:{}}]` 응답 모양 처리 추가 | 키에 **DUR 성분정보 활용신청** 필요. 첫 판정만 약 2.5초(이후 캐시). 확인함: 케토롤락+피록시캄/아스피린/이부프로펜, 클래리스로마이신+심바스타틴 = 위험, 아스피린+아세트아미노펜 = 안전. 확인 못 함: Windows, 화면에서 직접 클릭 |
 | SH0315 | `feature/hide-user-role` | 상단 사용자 표시: 일반 회원은 닉네임만, 관리자만 `(ADMIN)` 표시 (`frontend/src/App.jsx`) | `npm run build` 통과. 관리자 표시는 화면에서 확인함 |
+| SH0315 | `feature/ingredient-korean-name` | 약 성분을 화면에 한글로 표시: 식약처 '의약품 주성분 상세' 전체(125,286줄, 42,090개 제품)로 영문→한글 사전 `backend/src/main/resources/ingredient-ko.tsv`(2,477개)를 만들어 `Ingredient.displayName()`에서 사용. 판정 비교는 그대로 영문 | 사전 다시 만들기: 주성분 상세를 500줄씩 JSON으로 받은 폴더를 `MCPN_DIR`로 주고 `./gradlew test --tests com.mixsmith.tools.IngredientKoDictionaryBuilder`. 짝을 확신 못 하는 성분(수액의 아미노산 일부, 효소제 상품명 등)은 영문으로 남음. 확인 못 함: Windows |
 
 ## 아이디어 · 할 일
 
