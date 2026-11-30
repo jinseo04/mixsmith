@@ -7,7 +7,6 @@
 | 담당 | 브랜치 | 건드리는 곳 | 시작일 | 메모 |
 | --- | --- | --- | --- | --- |
 | (예) jinseo04 | `feature/검색-추천` | `frontend/src/components/ProductSearch.jsx` | 2026-11-30 | 비슷한 이름 추천 |
-| SH0315 | `fix/ingredient-normalize` | `backend/.../check/IngredientNormalizer.java`, `src/test/.../check` | 2026-11-30 | 성분명 제형 단어(granules, micronized 등) 때문에 같은 성분 중복을 놓치는 문제 |
 
 ## 완료
 
@@ -16,6 +15,7 @@
 | jinseo04 | `main` | 프로젝트 초기 업로드, README·CLAUDE.md 정리 | `.env`는 각자 만들어야 함 |
 | jinseo04 | `feature/search-suggest` | 검색 화면: 비슷한 이름 추천(`frontend/src/similar.js`), 품목 선택 시 결과 목록 닫기 | `npm run build` 통과. 브라우저에서 직접 눌러 보는 확인은 아직 안 함 |
 | SH0315 | `fix/mac-gradlew` | Mac/Linux에서 `./gradlew` 실행 권한 추가, `backend/data/`를 .gitignore에 추가 | Windows에는 영향 없음 |
+| SH0315 | `fix/ingredient-normalize` | 성분명 정규화: 제형·가공 단어(granules, micronized, coated, powder 등)와 함량 숫자, bisulfate 염을 떼고 비교해 같은 성분 중복을 놓치지 않게 함 | 이미 DB에 저장된 약은 그 약을 한 번 다시 검색해야 새 기준으로 바뀜(판정은 DB 값을 씀). 확인 못 함: Windows |
 
 ## 아이디어 · 할 일
 

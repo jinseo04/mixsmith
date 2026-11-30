@@ -39,6 +39,20 @@ class CheckEngineTest {
         assertEquals(RiskLevel.DANGER, CheckEngine.overall(issues));
     }
 
+    /** 허가정보 성분명이 'Acetaminophen Granules'처럼 제형 단어가 붙어 와도 같은 성분 중복으로 잡아야 한다 */
+    @Test
+    void 제형_단어가_달라도_같은성분_중복() {
+        Item kidsGranules = new Item(ProductType.DRUG, "202005623", "어린이타이레놀산160밀리그램",
+                IngredientNormalizer.splitDrugIngredients("Acetaminophen Granules").stream()
+                        .map(std -> new Ing(std, "아세트아미노펜")).toList(), "");
+
+        List<Issue> issues = CheckEngine.run(List.of(tylenol, kidsGranules), Map.of(), Map.of(), List.of());
+
+        assertEquals(1, issues.size());
+        assertEquals(IssueType.SAME_INGREDIENT, issues.get(0).issueType());
+        assertEquals(List.of("아세트아미노펜"), issues.get(0).ingredients());
+    }
+
     @Test
     void 병용금기는_양쪽에서_나와도_한번만() {
         Item a = new Item(ProductType.DRUG, "1", "A정", List.of(new Ing("aspirin", "아스피린")), "");
