@@ -1,4 +1,4 @@
-import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import CheckPage from './pages/CheckPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -17,6 +17,7 @@ function RequireLogin({ children }) {
 export default function App() {
   const { member, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <div className="app">
@@ -45,6 +46,8 @@ export default function App() {
       </header>
 
       <main className="main">
+        {/* 주소가 바뀌면 key가 바뀌어 새로 그려지고, 그때 .page 등장 효과(styles.css)가 한 번 실행된다 */}
+        <div key={location.pathname} className="page">
         <Routes>
           <Route path="/" element={<CheckPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -55,6 +58,7 @@ export default function App() {
           <Route path="/admin" element={<RequireLogin><AdminPage /></RequireLogin>} />
           <Route path="*" element={<p>없는 화면입니다.</p>} />
         </Routes>
+        </div>
       </main>
     </div>
   );

@@ -65,6 +65,12 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
+/* 화면 전환·판정 결과 등장: 살짝 아래에서 올라오며 서서히 나타남 (툭 바뀌는 느낌 줄이기) */
+.page { animation: fade-up .22s ease-out both; }
+.result { animation: fade-up .25s ease-out both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page, .result { animation: none; } }
+
 .search-box { position: relative; flex: 1; display: flex; }
 .search-box input { flex: 1; padding-right: 34px; }
 .search-box .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #e5e7eb; color: var(--muted); font-size: 12px; line-height: 24px; }
