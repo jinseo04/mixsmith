@@ -43,8 +43,11 @@ public final class CheckEngine {
         }
     }
 
-    /** DUR 병용금기 한 행: ingredient(이 약의 성분)와 mixtureIngredient(함께 쓰면 안 되는 성분) */
-    public record TabooRule(String ingredient, String mixtureIngredient, String content) {
+    /**
+     * DUR 병용금기 성분 쌍 한 줄: ingredients가 모두 든 약 + mixtureIngredients가 모두 든 약 = 금기.
+     * 보통 성분 하나씩이고, 복합 규칙(예: 에르고타민+카페인 복합제)만 여러 개다. 첫 번째가 주성분.
+     */
+    public record TabooRule(List<String> ingredients, List<String> mixtureIngredients, String content) {
     }
 
     public record KeywordRule(String keyword, List<String> terms, RiskLevel level, String description, String sourceUrl) {
@@ -54,11 +57,11 @@ public final class CheckEngine {
     }
 
     /**
-     * @param tabooByDrug    약 externalId → 그 약의 병용금기 규칙
+     * @param tabooRules     식약처 DUR 병용금기 성분 쌍 전체
      * @param efficacyByDrug 약 externalId → 그 약의 DUR 효능군 이름들
      */
     public static List<Issue> run(List<Item> items,
-                                  Map<String, List<TabooRule>> tabooByDrug,
+                                  List<TabooRule> tabooRules,
                                   Map<String, Set<String>> efficacyByDrug,
                                   List<KeywordRule> keywords) {
         List<Item> drugs = items.stream().filter(i -> i.type() == ProductType.DRUG).toList();
@@ -66,7 +69,7 @@ public final class CheckEngine {
         List<Item> foods = items.stream().filter(i -> i.type() == ProductType.FOOD).toList();
 
         List<Issue> issues = new ArrayList<>();
-        durTaboo(drugs, tabooByDrug, issues);
+        durTaboo(drugs, tabooRules, issues);
         sameIngredient(drugs, true, issues);
         sameIngredient(supplements, false, issues);
         efficacyDup(drugs, efficacyByDrug, issues);
@@ -79,14 +82,29 @@ public final class CheckEngine {
         return issues.stream().map(Issue::level).max(Comparator.comparingInt(RiskLevel::rank)).orElse(RiskLevel.SAFE);
     }
 
-    private static void durTaboo(List<Item> drugs, Map<String, List<TabooRule>> tabooByDrug, List<Issue> out) {
+    /**
+     * 병용금기: 규칙 한 줄마다 "A 성분이 든 약"과 "B 성분이 든 약"이 둘 다 담겼는지 본다.
+     * 규칙은 대부분 한 방향(A→B)만 있으므로 모든 약 쌍을 양쪽 순서로 확인한다.
+     */
+    private static void durTaboo(List<Item> drugs, List<TabooRule> rules, List<Issue> out) {
+        if (drugs.size() < 2) {
+            return;
+        }
         Set<String> seen = new HashSet<>();
-        for (Item a : drugs) {
-            for (TabooRule rule : tabooByDrug.getOrDefault(a.externalId(), List.of())) {
-                String ing = IngredientNormalizer.normalize(rule.ingredient());
-                String mix = IngredientNormalizer.normalize(rule.mixtureIngredient());
+        for (TabooRule rule : rules) {
+            List<String> ings = normalizeAll(rule.ingredients());
+            List<String> mixes = normalizeAll(rule.mixtureIngredients());
+            if (ings.isEmpty() || mixes.isEmpty()) {
+                continue;
+            }
+            String ing = ings.get(0);
+            String mix = mixes.get(0);
+            for (Item a : drugs) {
+                if (!a.names().containsAll(ings)) {
+                    continue;
+                }
                 for (Item b : drugs) {
-                    if (b == a || !b.names().contains(mix)) {
+                    if (b == a || !b.names().containsAll(mixes)) {
                         continue;
                     }
                     // A→B, B→A 양쪽에서 같은 쌍이 나오므로 한 번만 기록
@@ -170,6 +188,10 @@ public final class CheckEngine {
                 }
             }
         }
+    }
+
+    private static List<String> normalizeAll(List<String> names) {
+        return names.stream().map(IngredientNormalizer::normalize).filter(s -> !s.isBlank()).distinct().toList();
     }
 
     private static String pairKey(String x, String y) {
