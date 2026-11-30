@@ -7,6 +7,8 @@
 backend/build/
 backend/.gradle/
 backend/out/
+# 로컬 DB 파일 (H2 등)
+backend/data/
 *.class
 
 # frontend
