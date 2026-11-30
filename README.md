@@ -1,47 +1,114 @@
-# 믹스미스 테스트 서버 · 화면
+# 믹스미스
 
-ERD · REST API 명세 문서의 결정 사항(테이블 7개, API 17개, JWT, CORS, 공공 API 6종)을 그대로 구현한 첫 버전입니다.
+약·영양제·음식을 담으면 함께 먹어도 되는지 판정해 주는 웹 서비스입니다. 백엔드(Spring Boot, 8080)와 프론트엔드(React + Vite, 5173)로 나뉘어 있고, ERD · REST API 명세의 결정 사항(테이블 7개, API 17개, JWT, CORS, 공공 API 6종)을 구현했습니다.
 
-> 이 코드는 패키지를 내려받을 수 없는 환경에서 작성했습니다. 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭)은 단위 테스트 10개를 실제로 돌려 통과를 확인했습니다. Spring 전체 빌드와 React 실행은 **처음 돌리는 곳이 여러분 컴퓨터**입니다. 에러가 나면 메시지를 그대로 붙여 주세요.
+> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭)은 단위 테스트로 확인했지만, Spring 전체 실행과 공공 API 연동은 실행 환경마다 확인이 필요합니다. 에러가 나면 메시지를 그대로 공유해 주세요.
 
-## 1. 준비
+```
+mixsmith/
+├─ backend/     Spring Boot 3 · JPA · MySQL · JWT   (포트 8080)
+├─ frontend/    React 18 · Vite                      (포트 5173)
+└─ artifact/    화면 미리보기용 목업 (mixsmith.html, 서버 없이 브라우저에서 열림)
+```
 
-| 필요한 것 | 버전 |
-| --- | --- |
-| JDK | 17 이상 |
-| MySQL | 8.x (실행 중이어야 함) |
-| Node.js | 18 이상 |
+## 빠른 시작 (클론부터 실행까지)
 
-MySQL에 DB를 만듭니다. 테이블은 서버가 시작할 때 자동으로 만들어집니다(`ddl-auto: update`).
+### 0. 준비물
+
+| 필요한 것 | 버전 | 확인 명령 |
+| --- | --- | --- |
+| JDK | 17 이상 | `java -version` |
+| MySQL | 8.x (실행 중이어야 함) | `mysql --version` |
+| Node.js | 18 이상 | `node -v` |
+| Git | 아무 버전 | `git --version` |
+
+공공데이터포털 인증키와 식품안전나라 인증키가 필요합니다. 키는 깃에 올리지 않으므로 레포 주인에게 따로 받으세요.
+
+### 1. 클론
+
+비공개 레포라서 초대를 수락한 GitHub 계정으로 로그인되어 있어야 합니다.
+
+```powershell
+git clone https://github.com/jinseo04/mixsmith.git
+cd mixsmith
+```
+
+### 2. DB 만들기
+
+MySQL에 접속해서 빈 DB를 하나 만듭니다. 테이블은 서버가 시작할 때 자동으로 만들어집니다(`ddl-auto: update`).
 
 ```sql
 CREATE DATABASE mixsmith DEFAULT CHARACTER SET utf8mb4;
 ```
 
-## 2. 백엔드 (8080)
+### 3. 백엔드 설정과 실행 (8080)
 
-```bash
+`.env.example`을 복사해 `.env`를 만들고 값을 채웁니다. `.env`는 `.gitignore`에 들어 있어서 커밋되지 않습니다.
+
+```powershell
 cd backend
-cp .env.example .env      # 인증키와 DB 비밀번호 입력 (검증 스크립트의 .env를 복사해도 됨)
-./gradlew bootRun         # Windows: gradlew.bat bootRun
-./gradlew test            # 판정 로직 단위 테스트 (DB 없이 실행됨)
+copy .env.example .env
+notepad .env
 ```
 
-- 공공데이터포털 키는 **디코딩 키**를 넣습니다. 서버가 한 번만 인코딩합니다(이중 인코딩 방지).
+| 항목 | 설명 |
+| --- | --- |
+| `DATA_GO_KR_KEY` | 공공데이터포털 인증키. **디코딩 키**를 넣습니다. 서버가 한 번만 인코딩합니다(이중 인코딩 방지) |
+| `FOODSAFETY_KEY` | 식품안전나라 인증키 |
+| `FOODSAFETY_SERVICE_ID` | 기본값 `I0030` 그대로 두면 됩니다 |
+| `DB_USERNAME` | MySQL 사용자 (기본 `root`) |
+| `DB_PASSWORD` | 본인 MySQL 비밀번호 |
+| `JWT_SECRET` | 선택. 비워 두면 개발용 기본값을 씁니다 |
+| `CORS_ENABLED` | 선택. `false`로 하면 CORS 에러를 재현할 수 있습니다 |
+
+```powershell
+.\gradlew.bat bootRun
+```
+
 - 처음 실행하면 관리자 계정 `admin@mixsmith.local / admin1234!`과 음식 키워드 4개(술·자몽·우유·카페인)가 자동으로 들어갑니다. 키워드 등급은 팀 합의 전 임시값입니다.
+- 서버가 뜨면 `Started MixsmithApplication` 로그가 보이고 8080 포트를 씁니다.
+- 판정 로직 단위 테스트는 DB 없이 실행됩니다: `.\gradlew.bat test`
 - IntelliJ에서는 `backend` 폴더를 열면 Gradle 프로젝트로 인식됩니다.
 
-## 3. 프론트엔드 (5173)
+### 4. 프론트엔드 실행 (5173)
 
-```bash
+새 터미널을 열어서 실행합니다.
+
+```powershell
 cd frontend
 npm install
-npm run dev               # http://localhost:5173
+npm run dev
 ```
 
-Vite 프록시는 쓰지 않습니다. 브라우저가 8080을 직접 호출하므로 CORS가 실제로 적용됩니다.
+브라우저에서 http://localhost:5173 을 엽니다. 백엔드 주소를 바꿔야 하면 `frontend/.env.example`을 `.env`로 복사하고 `VITE_API_BASE`를 수정하세요. Vite 프록시는 쓰지 않습니다. 브라우저가 8080을 직접 호출하므로 CORS가 실제로 적용됩니다.
 
-## 4. 시연 · 테스트 순서
+### 자주 막히는 곳
+
+| 증상 | 확인할 것 |
+| --- | --- |
+| `Communications link failure` 등 DB 연결 오류 | MySQL이 켜져 있는지, `mixsmith` DB를 만들었는지, `.env`의 `DB_PASSWORD` |
+| 화면에서 "서버 응답을 받지 못했어요" | 백엔드(8080)가 켜져 있는지, F12 콘솔의 CORS 에러 |
+| 약 검색 결과가 항상 비어 있음 | `.env`의 공공 API 키가 비었거나 틀렸는지 (디코딩 키인지) |
+| `gradlew.bat`이 JDK를 못 찾음 | `java -version`이 17 이상인지, `JAVA_HOME` 설정 |
+| 8080 또는 5173 포트 충돌 | 같은 포트를 쓰는 다른 프로그램 종료 |
+
+## 같이 작업하는 방법 (Git)
+
+```powershell
+git pull                          # 작업 전에 항상 최신 코드 받기
+git switch -c feature/기능이름     # 기능별 브랜치 만들기
+# ... 코드 수정 ...
+git add .
+git commit -m "무엇을 바꿨는지"
+git push -u origin feature/기능이름
+```
+
+GitHub에서 Pull Request를 만들어 확인한 뒤 `main`에 합칩니다. 규칙은 두 가지입니다.
+
+- `.env`와 인증키·비밀번호는 절대 커밋하지 않습니다. `.env.example`에는 안내 문구만 둡니다.
+- 같은 파일을 동시에 고치지 않도록 작업할 화면·패키지를 미리 나눕니다.
+
+## 시연 · 테스트 순서
 
 1. **비회원 판정**: 약 탭에서 `타이레놀콜드` 검색 → 담기, `타이레놀정500` 검색 → 담기, 음식 탭 빠른 선택에서 `술` 담기 → 조합 판정하기
    - 기대 결과: 같은 성분 중복(아세트아미노펜, 주의) + 음식 상호작용(술, 위험)
@@ -52,7 +119,7 @@ Vite 프록시는 쓰지 않습니다. 브라우저가 8080을 직접 호출하�
 5. **영양제**: `종합비타민`과 `비타민D` 제품을 담아 판정 → 영양제끼리 같은 성분 중복
 6. **CORS 재현**: `.env`에 `CORS_ENABLED=false` 추가 → 서버 재시작 → 화면에서 검색 → F12 콘솔에 CORS 에러, Network 탭에서 OPTIONS 요청 401. 스크린샷을 찍고 원래대로 돌립니다.
 
-## 5. 코드 구조 (백엔드)
+## 코드 구조 (백엔드)
 
 | 패키지 | 내용 |
 | --- | --- |
@@ -63,7 +130,7 @@ Vite 프록시는 쓰지 않습니다. 브라우저가 8080을 직접 호출하�
 | `check` | `CheckEngine`(판정 규칙만, 순수 자바), `CheckService`(데이터 모으기·기록 저장) |
 | `useritem`, `keyword` | 내 복용 목록, 음식 키워드 사전 |
 
-## 6. 발표 질문 대비로 코드에 주석을 달아 둔 곳
+## 발표 질문 대비로 코드에 주석을 달아 둔 곳
 
 - 왜 `@ManyToMany`가 아니라 중간 엔티티인가 → `ProductIngredient`
 - N+1 문제와 fetch join → `ProductRepository.findWithIngredients`, `UserItemRepository`
@@ -74,7 +141,7 @@ Vite 프록시는 쓰지 않습니다. 브라우저가 8080을 직접 호출하�
 - `@Cacheable`이 같은 클래스 안에서 안 먹는 이유 → `DurClient`
 - '수술'에서 '술'을 찾는 오탐 방지 → `KeywordMatcher`
 
-## 7. 아직 검증하지 않은 것 (실행해 보고 확인)
+## 아직 검증하지 않은 것 (실행해 보고 확인)
 
 - 허가정보에서 `item_seq`로 조회가 되는지 (안 돼도 검색으로 담은 약은 DB에서 꺼내므로 동작함)
 - DUR을 제품명으로 검색했을 때 우리 약(ITEM_SEQ)이 결과에 들어오는지 — 안 들어오면 병용금기를 놓칩니다
