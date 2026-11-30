@@ -13,6 +13,7 @@
 | 담당 | 브랜치/PR | 내용 | 다음 사람이 알아야 할 점 |
 | --- | --- | --- | --- |
 | jinseo04 | `main` | 프로젝트 초기 업로드, README·CLAUDE.md 정리 | `.env`는 각자 만들어야 함 |
+| SH0315 | `fix/mac-gradlew` | Mac/Linux에서 `./gradlew` 실행 권한 추가, `backend/data/`를 .gitignore에 추가 | Windows에는 영향 없음 |
 
 ## 아이디어 · 할 일
 
