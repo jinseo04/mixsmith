@@ -53,6 +53,9 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 
 .list { list-style: none; padding: 0; margin: 12px 0 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+/* 검색 결과: 3~4개 높이만 보이고 나머지는 스크롤 (마지막 줄이 살짝 잘려 보여 스크롤할 수 있다는 걸 알 수 있게) */
+.search-results { max-height: 270px; overflow-y: auto; padding-right: 6px; border-top: 1px solid var(--line); }
+.search-results li:last-child { border-bottom: none; }
 .actions { display: flex; gap: 6px; flex-shrink: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }

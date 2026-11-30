@@ -162,7 +162,7 @@ export default function ProductSearch({ actions }) {
 
       {error && <p className="error">{error}</p>}
 
-      <ul className="list">
+      <ul className={results.length > 0 ? 'list search-results' : 'list'}>
         {results.map((p) => (
           <li key={p.type + p.externalId}>
             <div>
