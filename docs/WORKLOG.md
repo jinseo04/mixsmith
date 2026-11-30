@@ -7,6 +7,7 @@
 | 담당 | 브랜치 | 건드리는 곳 | 시작일 | 메모 |
 | --- | --- | --- | --- | --- |
 | (예) jinseo04 | `feature/검색-추천` | `frontend/src/components/ProductSearch.jsx` | 2026-11-30 | 비슷한 이름 추천 |
+| SH0315 | `fix/ingredient-normalize` | `backend/.../check/IngredientNormalizer.java`, `src/test/.../check` | 2026-11-30 | 성분명 제형 단어(granules, micronized 등) 때문에 같은 성분 중복을 놓치는 문제 |
 
 ## 완료
 
