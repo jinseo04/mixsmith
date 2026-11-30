@@ -141,7 +141,7 @@ export default function ProductSearch({ actions }) {
       <div className="tabs">
         {TYPES.map((t) => (
           <button key={t.value} className={t.value === type ? 'tab active' : 'tab'}
-                  onClick={() => { setType(t.value); setResults([]); setPopular([]); setError(''); setShowSuggest(false); }}>
+                  onClick={() => { setType(t.value); setQ(''); setResults([]); setPopular([]); setError(''); setShowSuggest(false); }}>
             {t.label}
           </button>
         ))}
