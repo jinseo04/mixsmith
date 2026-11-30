@@ -21,8 +21,14 @@ public class CheckHistoryService {
 
     @Transactional(readOnly = true)
     public List<HistorySummary> list(Long memberId) {
-        return repository.findByMemberIdOrderByIdDesc(memberId).stream()
-                .map(h -> new HistorySummary(h.getId(), h.getOverallLevel(), isComplete(h), h.getProductNames(), h.getCreatedAt()))
+        List<CheckHistory> list = repository.findByMemberIdOrderByIdDesc(memberId);
+        // seq: 내 기록 안에서의 순번 (가장 오래된 것이 1). id는 모든 회원이 같이 쓰는 번호라 화면에는 seq를 보여 준다
+        return java.util.stream.IntStream.range(0, list.size())
+                .mapToObj(i -> {
+                    CheckHistory h = list.get(i);
+                    return new HistorySummary(h.getId(), list.size() - i, h.getOverallLevel(), isComplete(h),
+                            h.getProductNames(), h.getCreatedAt());
+                })
                 .toList();
     }
 
@@ -36,6 +42,7 @@ public class CheckHistoryService {
         try {
             ObjectNode node = (ObjectNode) objectMapper.readTree(h.getResultText());
             node.put("historyId", h.getId());
+            node.put("seq", repository.countByMemberIdAndIdLessThanEqual(memberId, h.getId())); // 내 기록 중 몇 번째
             node.put("createdAt", h.getCreatedAt().toString());
             return node;
         } catch (Exception e) {
@@ -56,6 +63,7 @@ public class CheckHistoryService {
     }
 
     /** complete=false이고 overallLevel=SAFE면 화면에서 '일부 확인 불가'로 표시한다 */
-    public record HistorySummary(Long id, RiskLevel overallLevel, boolean complete, String productNames, LocalDateTime createdAt) {
+    public record HistorySummary(Long id, int seq, RiskLevel overallLevel, boolean complete, String productNames,
+                                 LocalDateTime createdAt) {
     }
 }

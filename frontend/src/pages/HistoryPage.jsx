@@ -28,7 +28,7 @@ export default function HistoryPage() {
           return (
             <li key={h.id}>
               <Link to={`/history/${h.id}`}>
-                <span className={`badge ${level.cls}`}>{level.label}</span> #{h.id} {h.productNames}
+                <span className={`badge ${level.cls}`}>{level.label}</span> {h.seq}번째 · {h.productNames}
               </Link>
               <span className="muted small">{h.createdAt?.replace('T', ' ').slice(0, 16)}</span>
             </li>
