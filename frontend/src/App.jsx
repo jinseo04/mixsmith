@@ -31,7 +31,8 @@ export default function App() {
         <div className="user">
           {member ? (
             <>
-              <span>{member.nickname} ({member.role})</span>
+              {/* 일반 회원은 닉네임만, 관리자만 (ADMIN) 표시 */}
+              <span>{member.nickname}{member.role === 'ADMIN' && ' (ADMIN)'}</span>
               <button className="link" onClick={() => { logout(); navigate('/'); }}>로그아웃</button>
             </>
           ) : (
