@@ -68,6 +68,9 @@ public class CheckService {
                 warnings.add(new Warning(e.getApi(), ref.externalId() + " 품목 정보를 가져오지 못했어요."));
             }
         }
+        // 많이 찾는 이름 추천용: 판정에 쓰인 품목의 횟수를 센다 (변경 감지로 자동 UPDATE)
+        products.forEach(Product::increaseCheckCount);
+
         List<Product> drugs = products.stream().filter(p -> p.getType() == ProductType.DRUG).toList();
         boolean hasFood = products.stream().anyMatch(p -> p.getType() == ProductType.FOOD);
 

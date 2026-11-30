@@ -25,7 +25,8 @@ const saveNames = (names) => {
  * 품목 검색. actions = [{ label, onClick(product) }] 로 결과마다 버튼을 붙인다.
  * 음식 탭에서는 키워드 빠른 선택(kw:{id})도 보여준다.
  * - 입력이 0.3초 멈추면 자동으로 검색해 결과 목록을 보여 준다 (검색 버튼·엔터는 바로 검색).
- * - 입력하는 동안 비슷한 이름을 칩으로 추천한다.
+ * - 입력하면 이름에 그 글자가 들어간 품목 중 판정에 많이 쓰인 이름을 칩으로 추천한다 (모든 사용자 기준).
+ * - 검색 결과가 없으면 지금까지 본 이름 중 비슷한 이름을 추천한다 (오타 교정).
  * - 결과에서 품목을 하나 고르면 결과 목록을 닫는다.
  */
 export default function ProductSearch({ actions }) {
@@ -36,7 +37,8 @@ export default function ProductSearch({ actions }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [names, setNames] = useState(loadNames);
-  const [showSuggest, setShowSuggest] = useState(true);
+  const [showSuggest, setShowSuggest] = useState(false); // 오타 교정 추천: 결과가 0건일 때만
+  const [popular, setPopular] = useState([]); // 많이 찾는 이름
   // 마지막으로 보낸 검색 번호. 늦게 도착한 예전 검색 결과가 최신 결과를 덮어쓰지 않게 한다
   const lastRequest = useRef(0);
 
@@ -83,17 +85,33 @@ export default function ProductSearch({ actions }) {
     }
   };
 
+  // 많이 찾는 이름: 우리 DB에서 판정 횟수 순으로 최대 3개 (공공 API를 부르지 않아 빠르다)
+  const loadPopular = async (query) => {
+    const requestId = lastRequest.current; // runSearch가 방금 올린 번호 (같은 입력에 대한 요청)
+    try {
+      const res = await api.get('/products/popular', { params: { type, q: query } });
+      if (requestId === lastRequest.current) setPopular(res.data.filter((n) => n !== query));
+    } catch {
+      if (requestId === lastRequest.current) setPopular([]); // 추천은 없어도 검색에는 문제 없음
+    }
+  };
+
   // 디바운스: 입력이 바뀔 때마다 타이머를 새로 걸고, 0.3초 안에 또 바뀌면 이전 타이머를 취소한다
   useEffect(() => {
     const query = q.trim();
     if (query.length < AUTO_SEARCH_MIN_LENGTH) {
       lastRequest.current++; // 진행 중이던 검색 결과도 무시
       setResults([]);
+      setPopular([]);
+      setShowSuggest(false);
       setError('');
       setLoading(false);
       return undefined;
     }
-    const timer = setTimeout(() => runSearch(query), AUTO_SEARCH_DELAY);
+    const timer = setTimeout(() => {
+      runSearch(query);
+      loadPopular(query);
+    }, AUTO_SEARCH_DELAY);
     return () => clearTimeout(timer);
     // runSearch는 매 렌더마다 새로 만들어지므로 의존성에서 뺀다 (q, type이 바뀔 때만 검색)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,6 +130,7 @@ export default function ProductSearch({ actions }) {
   const choose = (action, product) => {
     action.onClick(product);
     setResults([]);
+    setPopular([]);
     setError('');
   };
 
@@ -122,7 +141,7 @@ export default function ProductSearch({ actions }) {
       <div className="tabs">
         {TYPES.map((t) => (
           <button key={t.value} className={t.value === type ? 'tab active' : 'tab'}
-                  onClick={() => { setType(t.value); setResults([]); setError(''); setShowSuggest(true); }}>
+                  onClick={() => { setType(t.value); setResults([]); setPopular([]); setError(''); setShowSuggest(false); }}>
             {t.label}
           </button>
         ))}
@@ -130,9 +149,18 @@ export default function ProductSearch({ actions }) {
 
       <form onSubmit={search} className="row">
         <input value={q} placeholder={current.placeholder}
-               onChange={(e) => { setQ(e.target.value); setShowSuggest(true); }} />
+               onChange={(e) => { setQ(e.target.value); setShowSuggest(false); }} />
         <button type="submit" disabled={loading}>{loading ? '검색 중…' : '검색'}</button>
       </form>
+
+      {popular.length > 0 && (
+        <div className="suggest">
+          <span className="muted small">혹시 이 이름을 찾으시나요?</span>
+          {popular.map((n) => (
+            <button type="button" key={n} onClick={() => pick(n)}>{n}</button>
+          ))}
+        </div>
+      )}
 
       {suggestions.length > 0 && (
         <div className="suggest">
