@@ -3,6 +3,7 @@ package com.mixsmith.check;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,6 +47,50 @@ class MatchingRulesTest {
         assertEquals("ascorbic acid", IngredientNormalizer.normalize("Ascorbic Acid"));
         assertEquals("cyanocobalamin b12", IngredientNormalizer.normalize("Cyanocobalamin B12"));
         assertEquals("4-aminobenzoic acid", IngredientNormalizer.normalize("4-Aminobenzoic Acid"));
+    }
+
+    /** 화면용 한글명도 영문과 같은 기준으로 염·제형 표기를 뗀다 (허가정보 실제 표기) */
+    @Test
+    void 한글_성분명_정규화() {
+        assertEquals("아세트아미노펜", IngredientNormalizer.normalizeKo("[M279100]아세트아미노펜과립"));
+        assertEquals("슈도에페드린", IngredientNormalizer.normalizeKo("슈도에페드린염산염"));
+        assertEquals("덱스트로메토르판", IngredientNormalizer.normalizeKo("덱스트로메토르판브롬화수소산염"));
+        assertEquals("케토롤락", IngredientNormalizer.normalizeKo("케토롤락트로메타민"));
+        assertEquals("포도당", IngredientNormalizer.normalizeKo("포도당"));
+    }
+
+    /** 허가정보의 영문·한글 성분 목록은 각자 ABC·가나다 순이라 순번으로 짝지으면 틀린다 */
+    @Test
+    void 한글명_짝짓기_소거법() {
+        List<String> std = IngredientNormalizer.splitDrugIngredients(
+                "Acetaminophen/Chlorpheniramine Maleate/Dextromethorphan Hydrobromide/Pseudoephedrine Hydrochloride");
+        List<String> ko = List.of("아세트아미노펜", "덱스트로메토르판브롬화수소산염", "슈도에페드린염산염", "클로르페니라민말레산염");
+
+        // 셋을 알고 있으면 남은 하나는 소거법으로 짝
+        Map<String, String> pairs = KoreanNamePairing.pair(std, ko, Map.of(
+                "acetaminophen", "아세트아미노펜", "dextromethorphan", "덱스트로메토르판", "pseudoephedrine", "슈도에페드린"));
+        assertEquals("클로르페니라민", pairs.get("chlorpheniramine"));
+        assertEquals("슈도에페드린", pairs.get("pseudoephedrine"));
+
+        // 아는 게 없으면 순번으로 짐작하지 않고 비워 둔다 (틀린 한글명을 붙이지 않음)
+        assertTrue(KoreanNamePairing.pair(std, ko, Map.of()).isEmpty());
+    }
+
+    @Test
+    void 한글명_짝짓기_성분이_하나면_바로() {
+        assertEquals(Map.of("ketorolac", "케토롤락"),
+                KoreanNamePairing.pair(List.of("ketorolac"), List.of("케토롤락트로메타민"), Map.of()));
+    }
+
+    /** resources/ingredient-ko.tsv: 화면에 영문 대신 한글 성분명을 보여 주는 사전 */
+    @Test
+    void 약_성분_한글_사전() {
+        assertEquals("클로르페니라민", IngredientKoDictionary.find("chlorpheniramine").orElseThrow());
+        assertEquals("케토롤락", IngredientKoDictionary.find("ketorolac").orElseThrow());
+        assertEquals("클래리트로마이신", IngredientKoDictionary.find("clarithromycin").orElseThrow());
+        // 예전 기준으로 저장된 이름도 찾는다
+        assertEquals("아세트아미노펜", IngredientKoDictionary.find("acetaminophen granules").orElseThrow());
+        assertTrue(IngredientKoDictionary.find("없는성분").isEmpty());
     }
 
     @Test

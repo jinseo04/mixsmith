@@ -146,6 +146,7 @@ GitHub에서 Pull Request를 만들어 확인한 뒤 `main`에 합칩니다. 규
 - `noRollbackFor`를 단 이유(UnexpectedRollbackException) → `ProductService.ensure`
 - `@Cacheable`이 같은 클래스 안에서 안 먹는 이유 → `DurClient`
 - 병용금기를 제품 기준이 아니라 성분 기준 API로 받는 이유(제품 기준은 같은 성분이 제품 수만큼 반복돼 한 약에 1,000줄이 넘음, 성분 기준은 전체 약 1,800쌍) → `DurClient.tabooAll`, `CheckEngine.durTaboo`
+- 약 성분을 한글로 보여 주는 방법(허가정보는 영문만 줌 → 식약처 주성분 상세 4만여 제품으로 영문→한글 사전을 미리 만듦, 비교는 계속 영문) → `IngredientKoDictionary`, `KoreanNamePairing`, 생성기 `src/test/.../tools/IngredientKoDictionaryBuilder`
 - '수술'에서 '술'을 찾는 오탐 방지 → `KeywordMatcher`
 
 ## 아직 검증하지 않은 것 (실행해 보고 확인)
