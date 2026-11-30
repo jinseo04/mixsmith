@@ -1,8 +1,5 @@
-const LEVEL = {
-  DANGER: { label: '위험', cls: 'danger' },
-  CAUTION: { label: '주의', cls: 'caution' },
-  SAFE: { label: '안전', cls: 'safe' },
-};
+import { Link } from 'react-router-dom';
+import { LEVEL, TYPE_LABEL, levelOf } from '../labels.js';
 
 const ISSUE_LABEL = {
   DUR_TABOO: '병용금기',
@@ -18,10 +15,10 @@ const EVIDENCE_LABEL = {
 };
 
 /** /api/check 응답 표시. complete=false 이고 문제가 없으면 '안전'이 아니라 '일부 확인 불가' */
-export default function ResultView({ result }) {
+export default function ResultView({ result, showSaved = true }) {
   if (!result) return null;
   const unknown = !result.complete && result.issues.length === 0;
-  const head = unknown ? { label: '일부 확인 불가', cls: 'unknown' } : LEVEL[result.overallLevel];
+  const head = levelOf(result.overallLevel, result.complete, result.issues.length);
 
   return (
     <section className="result">
@@ -31,7 +28,9 @@ export default function ResultView({ result }) {
         <span className="muted">
           {result.issues.length ? `문제 ${result.issues.length}건` : unknown ? '확인하지 못한 항목이 있어요' : '발견된 문제가 없어요'}
         </span>
-        {result.historyId && <span className="muted">· 기록 #{result.historyId}에 저장됨</span>}
+        {showSaved && result.historyId && (
+          <span className="muted">· <Link to={`/history/${result.historyId}`}>판정 기록</Link>에 저장됨</span>
+        )}
       </div>
 
       {result.issues.map((issue, i) => (
@@ -62,7 +61,7 @@ export default function ResultView({ result }) {
         <ul>
           {result.products.map((p) => (
             <li key={p.type + p.externalId}>
-              <strong>{p.name}</strong> <span className="muted">({p.type})</span>
+              <strong>{p.name}</strong> <span className="muted">({TYPE_LABEL[p.type] || p.type})</span>
               <div className="muted">{p.ingredients.length ? p.ingredients.join(', ') : '비교할 성분 없음'}</div>
             </li>
           ))}

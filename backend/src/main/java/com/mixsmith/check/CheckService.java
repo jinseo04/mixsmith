@@ -114,9 +114,10 @@ public class CheckService {
 
         // 5) 회원이면 기록 저장 (비회원은 저장하지 않음)
         if (memberId != null && !products.isEmpty()) {
-            String names = products.get(0).getName() + (products.size() > 1 ? " 외 " + (products.size() - 1) : "");
+            String names = HistoryNames.summary(products.stream()
+                    .map(p -> new HistoryNames.Named(p.getType(), p.getName())).toList()); // 약 이름이 먼저
             CheckHistory saved = checkHistoryRepository.save(CheckHistory.create(
-                    memberRepository.getReferenceById(memberId), response.overallLevel(), names, toJson(response)));
+                    memberRepository.getReferenceById(memberId), response.overallLevel(), response.complete(), names, toJson(response)));
             response = response.withHistoryId(saved.getId());
         }
         return response;

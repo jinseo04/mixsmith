@@ -19,9 +19,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findWithIngredients(@Param("type") ProductType type, @Param("externalId") String externalId);
 
     /**
-     * 이름에 검색어가 들어간 품목 중 판정에 많이 쓰인 순서 (검색창 추천용).
+     * 이름에 검색어가 들어간 품목 중 판정에 많이 쓰인 순서로 최대 30개 (검색창 추천 후보).
      * 메서드 이름으로 만드는 쿼리: where type = ? and name like %?% and check_count > ? order by check_count desc, name
+     * 괄호 속 성분명에만 걸린 것은 PopularNameRanker가 걸러 내므로 후보를 넉넉히 가져온다.
      */
-    List<Product> findTop3ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(
+    List<Product> findTop30ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(
             ProductType type, String name, int minCount);
 }

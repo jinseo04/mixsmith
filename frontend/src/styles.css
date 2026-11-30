@@ -37,6 +37,13 @@ button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary { background: var(--brand); color: #fff; border-color: var(--brand); width: 100%; margin-top: 12px; }
 button.link { border: 0; background: none; color: var(--brand); padding: 4px 6px; }
+button.link.danger { color: var(--danger); }
+.table tr.editing td { background: #eef4ff; }
+/* 판정 기록 상세: 어떤 조합이었는지 [약] A + [음식] B */
+.combo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 4px 0 2px; font-size: 15px; font-weight: 600; }
+.combo-item { display: inline-flex; align-items: center; gap: 6px; }
+.combo-plus { color: var(--muted); font-weight: 400; margin: 0 4px; }
+.field select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47, 111, 222, .15); }
 button.mini { padding: 2px 8px; font-size: 12px; margin-left: 4px; }
 input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
 
@@ -57,6 +64,12 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 .toast-close:hover { color: #fff; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* 화면 전환·판정 결과 등장: 살짝 아래에서 올라오며 서서히 나타남 (툭 바뀌는 느낌 줄이기) */
+.page { animation: fade-up .22s ease-out both; }
+.result { animation: fade-up .25s ease-out both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page, .result { animation: none; } }
 
 .search-box { position: relative; flex: 1; display: flex; }
 .search-box input { flex: 1; padding-right: 34px; }

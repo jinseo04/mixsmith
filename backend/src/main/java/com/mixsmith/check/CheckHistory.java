@@ -35,10 +35,18 @@ public class CheckHistory extends BaseEntity {
     @Column(name = "result_text", nullable = false, columnDefinition = "TEXT")
     private String resultText;
 
-    public static CheckHistory create(Member member, RiskLevel level, String productNames, String resultText) {
+    /**
+     * 모든 공공 API를 확인했는지. false이고 문제가 없으면 목록에서도 '안전'이 아니라 '일부 확인 불가'로 보여야 한다.
+     * 이 칸을 만들기 전에 저장된 기록은 null → resultText(JSON)에서 읽는다 (CheckHistoryService)
+     */
+    @Column(name = "complete")
+    private Boolean complete;
+
+    public static CheckHistory create(Member member, RiskLevel level, boolean complete, String productNames, String resultText) {
         CheckHistory h = new CheckHistory();
         h.member = member;
         h.overallLevel = level;
+        h.complete = complete;
         h.productNames = productNames.length() > 500 ? productNames.substring(0, 500) : productNames;
         h.resultText = resultText;
         return h;
