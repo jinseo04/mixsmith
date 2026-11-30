@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
-import { levelOf } from '../labels.js';
+import { formatDateTime, levelOf } from '../labels.js';
 
 export default function HistoryPage() {
   const [list, setList] = useState([]);
@@ -28,9 +28,9 @@ export default function HistoryPage() {
           return (
             <li key={h.id}>
               <Link to={`/history/${h.id}`}>
-                <span className={`badge ${level.cls}`}>{level.label}</span> {h.seq}번째 · {h.productNames}
+                <span className={`badge ${level.cls}`}>{level.label}</span> {h.productNames}
               </Link>
-              <span className="muted small">{h.createdAt?.replace('T', ' ').slice(0, 16)}</span>
+              <span className="muted small">{formatDateTime(h.createdAt)}</span>
             </li>
           );
         })}

@@ -15,3 +15,13 @@ export function levelOf(overallLevel, complete, issueCount) {
 }
 
 export const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
+
+/** "2026-11-30T22:30:14" → "11월 30일 22:30" (올해가 아니면 연도도 붙인다) */
+export function formatDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const md = `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  return d.getFullYear() === new Date().getFullYear() ? `${md} ${hm}` : `${d.getFullYear()}년 ${md} ${hm}`;
+}

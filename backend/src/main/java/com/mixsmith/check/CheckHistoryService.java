@@ -43,6 +43,7 @@ public class CheckHistoryService {
             ObjectNode node = (ObjectNode) objectMapper.readTree(h.getResultText());
             node.put("historyId", h.getId());
             node.put("seq", repository.countByMemberIdAndIdLessThanEqual(memberId, h.getId())); // 내 기록 중 몇 번째
+            node.put("productNames", h.getProductNames()); // 상세 화면 제목용 ("타이레놀콜드-에스정 외 1")
             node.put("createdAt", h.getCreatedAt().toString());
             return node;
         } catch (Exception e) {

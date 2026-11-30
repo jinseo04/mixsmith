@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
 import ResultView from '../components/ResultView.jsx';
+import { formatDateTime } from '../labels.js';
 
 export default function HistoryDetailPage() {
   const { id } = useParams();
@@ -20,8 +21,9 @@ export default function HistoryDetailPage() {
   return (
     <section className="card">
       <p><Link to="/history">← 기록 목록</Link></p>
-      {/* 주소의 id는 전체 회원 공용 번호라, 제목에는 내 기록 안 순번(seq)을 보여 준다 */}
-      <h2>{result?.seq ? `${result.seq}번째 판정 기록` : '판정 기록'}</h2>
+      {/* 주소의 id는 전체 회원 공용 번호라 제목에 쓰지 않고, 무엇을 언제 판정했는지를 보여 준다 */}
+      <h2>{result?.productNames || '판정 기록'}</h2>
+      {result?.createdAt && <p className="muted">{formatDateTime(result.createdAt)} 판정</p>}
       {loading && <p className="muted">불러오는 중…</p>}
       {error && <p className="error">{error}</p>}
       <ResultView result={result} showSaved={false} />
