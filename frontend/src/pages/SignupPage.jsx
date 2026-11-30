@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import Field from '../components/Field.jsx';
 
 // 서버 검증(AuthDtos.SignupRequest)과 같은 기준. 화면에서 먼저 알려 주고, 최종 판단은 서버가 한다
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,24 +19,6 @@ function validate(form) {
 
   if (!form.healthConsent) errors.healthConsent = '건강정보 수집에 동의해야 가입할 수 있어요.';
   return errors;
-}
-
-/**
- * 텍스트 필드 상태: 기본 → 포커스(파랑) → 오류(빨강) / 통과(초록), 제출 중에는 비활성.
- * 오류 문구는 칸을 한 번 벗어난 뒤(touched)나 가입하기를 누른 뒤부터 보여 준다.
- */
-function Field({ id, label, hint, error, valid, inputRef, ...inputProps }) {
-  const state = error ? 'invalid' : valid ? 'valid' : '';
-  const msgId = `${id}-msg`;
-  return (
-    <div className={`field ${state}`}>
-      <label htmlFor={id}>{label}</label>
-      <input id={id} ref={inputRef} aria-invalid={!!error} aria-describedby={msgId} {...inputProps} />
-      <p id={msgId} className={error ? 'field-msg error' : 'field-msg'} role={error ? 'alert' : undefined}>
-        {error || hint || ' '}
-      </p>
-    </div>
-  );
 }
 
 const FIELDS = ['email', 'password', 'nickname', 'healthConsent'];
