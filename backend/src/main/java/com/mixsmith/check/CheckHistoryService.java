@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mixsmith.common.ApiException;
 import com.mixsmith.common.ErrorCode;
+import com.mixsmith.product.ProductType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -26,8 +28,9 @@ public class CheckHistoryService {
         return java.util.stream.IntStream.range(0, list.size())
                 .mapToObj(i -> {
                     CheckHistory h = list.get(i);
-                    return new HistorySummary(h.getId(), list.size() - i, h.getOverallLevel(), isComplete(h),
-                            h.getProductNames(), h.getCreatedAt());
+                    JsonNode result = readResult(h);
+                    return new HistorySummary(h.getId(), list.size() - i, h.getOverallLevel(), isComplete(h, result),
+                            displayNames(h, result), h.getCreatedAt());
                 })
                 .toList();
     }
@@ -43,7 +46,7 @@ public class CheckHistoryService {
             ObjectNode node = (ObjectNode) objectMapper.readTree(h.getResultText());
             node.put("historyId", h.getId());
             node.put("seq", repository.countByMemberIdAndIdLessThanEqual(memberId, h.getId())); // 내 기록 중 몇 번째
-            node.put("productNames", h.getProductNames()); // 상세 화면 제목용 ("타이레놀콜드-에스정 외 1")
+            node.put("productNames", displayNames(h, node)); // "타이레놀콜드-에스정 외 1" (약 이름 먼저)
             node.put("createdAt", h.getCreatedAt().toString());
             return node;
         } catch (Exception e) {
@@ -51,16 +54,40 @@ public class CheckHistoryService {
         }
     }
 
+    /** 저장해 둔 판정 응답(JSON). 읽지 못하면 null */
+    private JsonNode readResult(CheckHistory h) {
+        try {
+            return objectMapper.readTree(h.getResultText());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** complete 칸이 없던 때 저장된 기록은 저장해 둔 응답 JSON의 complete 값을 쓴다 */
-    private boolean isComplete(CheckHistory h) {
+    private static boolean isComplete(CheckHistory h, JsonNode result) {
         if (h.getComplete() != null) {
             return h.getComplete();
         }
-        try {
-            return objectMapper.readTree(h.getResultText()).path("complete").asBoolean(true);
-        } catch (Exception e) {
-            return true;
+        return result == null || result.path("complete").asBoolean(true);
+    }
+
+    /**
+     * 목록 이름: 저장된 응답의 품목으로 약 → 영양제 → 음식 순서로 다시 만든다.
+     * (예전 기록은 담은 순서대로 저장돼 '술 외 1'처럼 나왔으므로 읽을 때 같은 규칙을 적용)
+     */
+    private static String displayNames(CheckHistory h, JsonNode result) {
+        if (result == null || !result.path("products").isArray() || result.path("products").isEmpty()) {
+            return h.getProductNames();
         }
+        List<HistoryNames.Named> items = new ArrayList<>();
+        for (JsonNode p : result.path("products")) {
+            try {
+                items.add(new HistoryNames.Named(ProductType.valueOf(p.path("type").asText()), p.path("name").asText()));
+            } catch (IllegalArgumentException e) {
+                return h.getProductNames();
+            }
+        }
+        return HistoryNames.summary(items);
     }
 
     /** complete=false이고 overallLevel=SAFE면 화면에서 '일부 확인 불가'로 표시한다 */

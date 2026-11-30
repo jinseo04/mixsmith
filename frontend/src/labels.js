@@ -16,6 +16,13 @@ export function levelOf(overallLevel, complete, issueCount) {
 
 export const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
+const TYPE_ORDER = { DRUG: 0, SUPPLEMENT: 1, FOOD: 2 };
+
+/** 약 → 영양제 → 음식 순서 (같은 종류 안에서는 담은 순서 유지) */
+export function byTypeOrder(products) {
+  return [...products].sort((a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9));
+}
+
 /** "2026-11-30T22:30:14" → "11월 30일 22:30" (올해가 아니면 연도도 붙인다) */
 export function formatDateTime(iso) {
   if (!iso) return '';
