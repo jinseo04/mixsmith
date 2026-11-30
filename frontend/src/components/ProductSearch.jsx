@@ -39,6 +39,8 @@ export default function ProductSearch({ actions }) {
   const [names, setNames] = useState(loadNames);
   const [showSuggest, setShowSuggest] = useState(false); // 오타 교정 추천: 결과가 0건일 때만
   const [popular, setPopular] = useState([]); // 많이 찾는 이름
+  // 결과 목록 펼침 여부: 품목을 고르면 접고(결과는 남겨 둠), 검색창을 다시 클릭하면 펼친다
+  const [listOpen, setListOpen] = useState(true);
   // 마지막으로 보낸 검색 번호. 늦게 도착한 예전 검색 결과가 최신 결과를 덮어쓰지 않게 한다
   const lastRequest = useRef(0);
   const inputRef = useRef(null);
@@ -70,6 +72,7 @@ export default function ProductSearch({ actions }) {
       const res = await api.get('/products/search', { params: { type, q: query.trim() } });
       if (requestId !== lastRequest.current) return; // 더 최근 검색이 있으면 이 결과는 버린다
       setResults(res.data);
+      setListOpen(true);
       remember(res.data);
       if (res.data.length === 0) {
         setError('검색 결과가 없어요.');
@@ -127,11 +130,10 @@ export default function ProductSearch({ actions }) {
     setQ(name); // 입력이 바뀌면 자동 검색이 돈다
   };
 
-  // 결과에서 품목을 하나 고르면 동작을 실행하고 결과 목록을 닫는다
+  // 결과에서 품목을 하나 고르면 동작을 실행하고 결과 목록을 접는다
   const choose = (action, product) => {
     action.onClick(product);
-    setResults([]);
-    setPopular([]);
+    setListOpen(false); // 결과는 지우지 않고 접기만 한다 → 검색창을 클릭하면 다시 보인다
     setError('');
   };
 
@@ -150,7 +152,7 @@ export default function ProductSearch({ actions }) {
 
       <form onSubmit={search} className="row">
         <div className="search-box">
-          <input ref={inputRef} value={q} placeholder={current.placeholder} aria-label={`${current.label} 검색어`}
+          <input ref={inputRef} value={q} onFocus={() => setListOpen(true)} onClick={() => setListOpen(true)} placeholder={current.placeholder} aria-label={`${current.label} 검색어`}
                  onChange={(e) => { setQ(e.target.value); setShowSuggest(false); }} />
           {/* 검색창 초기화: 검색어를 지우면 자동 검색 효과가 결과·추천도 같이 비운다 */}
           {q && (
@@ -189,8 +191,8 @@ export default function ProductSearch({ actions }) {
 
       {error && <p className="error">{error}</p>}
 
-      <ul className={results.length > 0 ? 'list search-results' : 'list'}>
-        {results.map((p) => (
+      <ul className={listOpen && results.length > 0 ? 'list search-results' : 'list'}>
+        {listOpen && results.map((p) => (
           <li key={p.type + p.externalId}>
             <div>
               <strong>{p.name}</strong> <span className="muted">{p.company}</span>
@@ -208,7 +210,7 @@ export default function ProductSearch({ actions }) {
       </ul>
 
       {/* 많이 찾는 이름: 검색 결과 목록 아래에 보여 준다 */}
-      {popular.length > 0 && (
+      {listOpen && popular.length > 0 && (
         <div className="suggest popular">
           <span className="muted small">혹시 이 이름을 찾으시나요?</span>
           {popular.map((n) => (
