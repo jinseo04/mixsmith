@@ -7,6 +7,7 @@
 | 담당 | 브랜치 | 건드리는 곳 | 시작일 | 메모 |
 | --- | --- | --- | --- | --- |
 | (예) jinseo04 | `feature/검색-추천` | `frontend/src/components/ProductSearch.jsx` | 2026-11-30 | 비슷한 이름 추천 |
+| SH0315 | `fix/dur-taboo-ingredient` | `backend/.../publicapi/DurClient.java`, `check/CheckService.java`, `check/CheckEngine.java`(병용금기 부분), `application.yml` | 2026-11-30 | DUR 병용금기를 성분 기준 API로 전환 |
 
 ## 완료
 
