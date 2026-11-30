@@ -70,9 +70,10 @@ public class ProductService {
         if (query.length() < 2) {
             return List.of();
         }
-        return productRepository
-                .findTop3ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(type, query, 0)
-                .stream().map(Product::getName).toList();
+        List<PopularNameRanker.Candidate> candidates = productRepository
+                .findTop30ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(type, query, 0)
+                .stream().map(p -> new PopularNameRanker.Candidate(p.getName(), p.getCheckCount())).toList();
+        return PopularNameRanker.rank(candidates, query, 3);
     }
 
     /**
