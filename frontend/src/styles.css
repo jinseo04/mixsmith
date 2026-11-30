@@ -58,7 +58,8 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 .search-results li:last-child { border-bottom: none; }
 .actions { display: flex; gap: 6px; flex-shrink: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
-.chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; background: #fff; cursor: pointer; }
+.chip:hover { background: #f3f4f6; }
 .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
 .suggest button { padding: 3px 10px; font-size: 13px; border-radius: 999px; }
 .suggest.popular { margin: 10px 0 0; }

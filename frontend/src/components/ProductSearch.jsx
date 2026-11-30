@@ -164,16 +164,14 @@ export default function ProductSearch({ actions }) {
 
       {type === 'FOOD' && keywords.length > 0 && (
         <div className="chips">
-          <span className="muted">빠른 선택:</span>
+          <span className="muted">빠른 선택 (누르면 {actions[0].label}):</span>
           {keywords.map((k) => {
             const product = { type: 'FOOD', externalId: `kw:${k.id}`, name: k.keyword, ingredients: [] };
+            // 칩 자체를 누르면 이 화면의 기본 동작(판정 화면: 담기, 내 목록 화면: 내 목록에 추가)을 실행한다
             return (
-              <span key={k.id} className="chip">
+              <button type="button" key={k.id} className="chip" onClick={() => actions[0].onClick(product)}>
                 {k.keyword}
-                {actions.map((a) => (
-                  <button key={a.label} className="mini" onClick={() => a.onClick(product)}>{a.label}</button>
-                ))}
-              </span>
+              </button>
             );
           })}
         </div>
