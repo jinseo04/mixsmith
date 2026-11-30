@@ -41,6 +41,7 @@ export default function ProductSearch({ actions }) {
   const [popular, setPopular] = useState([]); // 많이 찾는 이름
   // 마지막으로 보낸 검색 번호. 늦게 도착한 예전 검색 결과가 최신 결과를 덮어쓰지 않게 한다
   const lastRequest = useRef(0);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     api.get('/food-keywords').then((res) => setKeywords(res.data)).catch(() => setKeywords([]));
@@ -148,8 +149,17 @@ export default function ProductSearch({ actions }) {
       </div>
 
       <form onSubmit={search} className="row">
-        <input value={q} placeholder={current.placeholder}
-               onChange={(e) => { setQ(e.target.value); setShowSuggest(false); }} />
+        <div className="search-box">
+          <input ref={inputRef} value={q} placeholder={current.placeholder} aria-label={`${current.label} 검색어`}
+                 onChange={(e) => { setQ(e.target.value); setShowSuggest(false); }} />
+          {/* 검색창 초기화: 검색어를 지우면 자동 검색 효과가 결과·추천도 같이 비운다 */}
+          {q && (
+            <button type="button" className="clear" aria-label="검색어 지우기" title="검색어 지우기"
+                    onClick={() => { setQ(''); setShowSuggest(false); inputRef.current?.focus(); }}>
+              ✕
+            </button>
+          )}
+        </div>
         <button type="submit" disabled={loading}>{loading ? '검색 중…' : '검색'}</button>
       </form>
 

@@ -42,6 +42,11 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 
 .row { display: flex; gap: 8px; margin: 12px 0; }
 .row input { flex: 1; }
+/* 검색창 + 안쪽 오른쪽 초기화(✕) 버튼 */
+.search-box { position: relative; flex: 1; display: flex; }
+.search-box input { flex: 1; padding-right: 34px; }
+.search-box .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #e5e7eb; color: var(--muted); font-size: 12px; line-height: 24px; }
+.search-box .clear:hover { background: #d1d5db; color: var(--ink); }
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .form label.check { flex-direction: row; align-items: center; gap: 8px; }
