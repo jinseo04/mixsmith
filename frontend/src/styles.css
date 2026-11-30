@@ -61,6 +61,7 @@ input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
 .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
 .suggest button { padding: 3px 10px; font-size: 13px; border-radius: 999px; }
+.suggest.popular { margin: 10px 0 0; }
 .tag { font-size: 12px; background: #eef2ff; color: #3949ab; padding: 2px 8px; border-radius: 999px; }
 
 .muted { color: var(--muted); }

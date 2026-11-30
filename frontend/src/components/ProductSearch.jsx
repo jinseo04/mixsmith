@@ -153,15 +153,6 @@ export default function ProductSearch({ actions }) {
         <button type="submit" disabled={loading}>{loading ? '검색 중…' : '검색'}</button>
       </form>
 
-      {popular.length > 0 && (
-        <div className="suggest">
-          <span className="muted small">혹시 이 이름을 찾으시나요?</span>
-          {popular.map((n) => (
-            <button type="button" key={n} onClick={() => pick(n)}>{n}</button>
-          ))}
-        </div>
-      )}
-
       {suggestions.length > 0 && (
         <div className="suggest">
           <span className="muted small">혹시 이 이름인가요?</span>
@@ -207,6 +198,16 @@ export default function ProductSearch({ actions }) {
           </li>
         ))}
       </ul>
+
+      {/* 많이 찾는 이름: 검색 결과 목록 아래에 보여 준다 */}
+      {popular.length > 0 && (
+        <div className="suggest popular">
+          <span className="muted small">혹시 이 이름을 찾으시나요?</span>
+          {popular.map((n) => (
+            <button type="button" key={n} onClick={() => pick(n)}>{n}</button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
