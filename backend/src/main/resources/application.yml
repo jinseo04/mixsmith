@@ -1,0 +1,43 @@
+# .env 파일(검증 스크립트에서 쓰던 것)을 그대로 읽는다. 없으면 무시.
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:mysql://localhost:3306/mixsmith?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update        # 엔티티를 보고 테이블을 자동으로 만든다 (과제용)
+    open-in-view: false       # 지연 로딩은 서비스(@Transactional) 안에서만
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:mixsmith-dev-secret-key-please-change-0123456789}
+  expiration-seconds: 3600   # 액세스 토큰 1시간, 리프레시 토큰 없음
+
+app:
+  cors:
+    enabled: ${CORS_ENABLED:true}        # false로 실행하면 CORS 에러를 재현할 수 있다
+    allowed-origin: http://localhost:5173
+  admin:
+    email: ${ADMIN_EMAIL:admin@mixsmith.local}
+    password: ${ADMIN_PASSWORD:admin1234!}
+
+public-api:
+  data-go-kr-key: ${DATA_GO_KR_KEY:}      # 공공데이터포털 '디코딩' 키
+  foodsafety-key: ${FOODSAFETY_KEY:}
+  foodsafety-service-id: ${FOODSAFETY_SERVICE_ID:I0030}
+  urls:
+    drug-permit: https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnInq08
+    easy-drug: https://apis.data.go.kr/1471000/DrbEasyDrugInfoService/getDrbEasyDrugList
+    dur-taboo: https://apis.data.go.kr/1471000/DURPrdlstInfoService03/getUsjntTabooInfoList03
+    dur-efficacy: https://apis.data.go.kr/1471000/DURPrdlstInfoService03/getEfcyDplctInfoList03
+    food-nutrient: https://apis.data.go.kr/1471000/FoodNtrCpntDbInfo03/getFoodNtrCpntDbInq03
+    foodsafety: http://openapi.foodsafetykorea.go.kr/api

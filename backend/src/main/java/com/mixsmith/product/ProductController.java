@@ -1,0 +1,32 @@
+package com.mixsmith.product;
+
+import com.mixsmith.product.ProductDtos.ProductDetailResponse;
+import com.mixsmith.product.ProductDtos.ProductResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/products")
+public class ProductController {
+
+    private final ProductService productService;
+
+    /** GET /api/products/search?type=DRUG&q=타이레놀 (공개) */
+    @GetMapping("/search")
+    public List<ProductResponse> search(@RequestParam ProductType type, @RequestParam String q) {
+        return productService.search(type, q);
+    }
+
+    /** GET /api/products/DRUG/202106954 (공개) */
+    @GetMapping("/{type}/{externalId}")
+    public ProductDetailResponse detail(@PathVariable ProductType type, @PathVariable String externalId) {
+        return productService.detail(type, externalId);
+    }
+}

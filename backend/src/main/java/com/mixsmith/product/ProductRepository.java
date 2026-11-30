@@ -1,0 +1,19 @@
+package com.mixsmith.product;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    /**
+     * 품목 + 성분을 쿼리 한 번에 (fetch join).
+     * 그냥 조회하면 성분을 꺼낼 때마다 SELECT가 추가로 나가는 N+1 문제가 생긴다.
+     */
+    @Query("select distinct p from Product p "
+            + "left join fetch p.ingredients pi left join fetch pi.ingredient "
+            + "where p.type = :type and p.externalId = :externalId")
+    Optional<Product> findWithIngredients(@Param("type") ProductType type, @Param("externalId") String externalId);
+}

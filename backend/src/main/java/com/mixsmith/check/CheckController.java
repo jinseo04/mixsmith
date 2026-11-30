@@ -1,0 +1,42 @@
+package com.mixsmith.check;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mixsmith.check.CheckDtos.CheckRequest;
+import com.mixsmith.check.CheckDtos.CheckResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+public class CheckController {
+
+    private final CheckService checkService;
+    private final CheckHistoryService historyService;
+
+    /**
+     * 공개. 비회원이면 memberId = null (토큰이 없으면 principal이 'anonymousUser' 문자열이라 Long으로 못 바꿔 null이 된다)
+     */
+    @PostMapping("/api/check")
+    public CheckResponse check(@Valid @RequestBody CheckRequest req, @AuthenticationPrincipal Long memberId) {
+        return checkService.check(req.items(), memberId);
+    }
+
+    @GetMapping("/api/checks")
+    public List<CheckHistoryService.HistorySummary> myHistories(@AuthenticationPrincipal Long memberId) {
+        return historyService.list(memberId);
+    }
+
+    /** 본인 기록만 (남의 기록 id를 넣으면 403) */
+    @GetMapping("/api/checks/{id}")
+    public JsonNode historyDetail(@PathVariable Long id, @AuthenticationPrincipal Long memberId) {
+        return historyService.detail(id, memberId);
+    }
+}

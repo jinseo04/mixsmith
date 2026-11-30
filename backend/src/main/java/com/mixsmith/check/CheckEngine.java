@@ -1,0 +1,178 @@
+package com.mixsmith.check;
+
+import com.mixsmith.check.CheckDtos.EvidenceType;
+import com.mixsmith.check.CheckDtos.Issue;
+import com.mixsmith.check.CheckDtos.IssueType;
+import com.mixsmith.product.ProductType;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * 판정 규칙만 모은 순수 자바 클래스 (DB·공공 API·Spring 없음 → 단위 테스트가 쉽다).
+ * 데이터를 모으는 일은 CheckService가 하고, 여기서는 모인 데이터로 판정만 한다.
+ *
+ * 판정 4종
+ *  DUR_TABOO        약↔약   DUR 병용금기에 성분 쌍이 있음          DANGER   OFFICIAL
+ *  SAME_INGREDIENT  약↔약, 영양제↔영양제  같은 표준 성분이 겹침    CAUTION  CALC
+ *  EFFICACY_DUP     약↔약   성분은 다르지만 DUR 효능군이 같음      CAUTION  OFFICIAL
+ *  FOOD_INTERACTION 약↔음식 약의 주의 문장에 음식 키워드가 나옴    키워드 등급 TEAM
+ * 약과 영양제는 서로 비교하지 않는다 (약은 영문 성분명, 영양제는 한글 사전 이름이라 연결 근거가 없음).
+ */
+public final class CheckEngine {
+
+    public record Ing(String stdName, String displayName) {
+    }
+
+    public record Item(ProductType type, String externalId, String name, List<Ing> ingredients, String interactionText) {
+
+        Set<String> names() {
+            return ingredients.stream().map(Ing::stdName).collect(Collectors.toCollection(LinkedHashSet::new));
+        }
+
+        String display(String stdName) {
+            return ingredients.stream().filter(i -> i.stdName().equals(stdName))
+                    .map(Ing::displayName).findFirst().orElse(stdName);
+        }
+    }
+
+    /** DUR 병용금기 한 행: ingredient(이 약의 성분)와 mixtureIngredient(함께 쓰면 안 되는 성분) */
+    public record TabooRule(String ingredient, String mixtureIngredient, String content) {
+    }
+
+    public record KeywordRule(String keyword, List<String> terms, RiskLevel level, String description, String sourceUrl) {
+    }
+
+    private CheckEngine() {
+    }
+
+    /**
+     * @param tabooByDrug    약 externalId → 그 약의 병용금기 규칙
+     * @param efficacyByDrug 약 externalId → 그 약의 DUR 효능군 이름들
+     */
+    public static List<Issue> run(List<Item> items,
+                                  Map<String, List<TabooRule>> tabooByDrug,
+                                  Map<String, Set<String>> efficacyByDrug,
+                                  List<KeywordRule> keywords) {
+        List<Item> drugs = items.stream().filter(i -> i.type() == ProductType.DRUG).toList();
+        List<Item> supplements = items.stream().filter(i -> i.type() == ProductType.SUPPLEMENT).toList();
+        List<Item> foods = items.stream().filter(i -> i.type() == ProductType.FOOD).toList();
+
+        List<Issue> issues = new ArrayList<>();
+        durTaboo(drugs, tabooByDrug, issues);
+        sameIngredient(drugs, true, issues);
+        sameIngredient(supplements, false, issues);
+        efficacyDup(drugs, efficacyByDrug, issues);
+        foodInteraction(drugs, foods, keywords, issues);
+        issues.sort(Comparator.comparingInt((Issue i) -> i.level().rank()).reversed());
+        return issues;
+    }
+
+    public static RiskLevel overall(List<Issue> issues) {
+        return issues.stream().map(Issue::level).max(Comparator.comparingInt(RiskLevel::rank)).orElse(RiskLevel.SAFE);
+    }
+
+    private static void durTaboo(List<Item> drugs, Map<String, List<TabooRule>> tabooByDrug, List<Issue> out) {
+        Set<String> seen = new HashSet<>();
+        for (Item a : drugs) {
+            for (TabooRule rule : tabooByDrug.getOrDefault(a.externalId(), List.of())) {
+                String ing = IngredientNormalizer.normalize(rule.ingredient());
+                String mix = IngredientNormalizer.normalize(rule.mixtureIngredient());
+                for (Item b : drugs) {
+                    if (b == a || !b.names().contains(mix)) {
+                        continue;
+                    }
+                    // A→B, B→A 양쪽에서 같은 쌍이 나오므로 한 번만 기록
+                    String key = pairKey(a.externalId(), b.externalId()) + "|" + pairKey(ing, mix);
+                    if (!seen.add(key)) {
+                        continue;
+                    }
+                    String content = rule.content() == null ? "" : rule.content().trim();
+                    out.add(new Issue(RiskLevel.DANGER, IssueType.DUR_TABOO,
+                            List.of(a.name(), b.name()),
+                            List.of(a.display(ing), b.display(mix)),
+                            "함께 쓰면 안 되는 조합이에요(병용금기)." + (content.isEmpty() ? "" : " " + content),
+                            EvidenceType.OFFICIAL, "식약처 DUR 병용금기", content));
+                }
+            }
+        }
+    }
+
+    private static void sameIngredient(List<Item> list, boolean isDrug, List<Issue> out) {
+        for (int i = 0; i < list.size(); i++) {
+            for (int j = i + 1; j < list.size(); j++) {
+                Item a = list.get(i);
+                Item b = list.get(j);
+                Set<String> common = new LinkedHashSet<>(a.names());
+                common.retainAll(b.names());
+                if (common.isEmpty()) {
+                    continue;
+                }
+                List<String> shown = common.stream().map(a::display).toList();
+                String joined = String.join(", ", shown);
+                String desc = isDrug
+                        ? "두 약에 같은 성분(" + joined + ")이 들어 있어요. 함께 먹으면 같은 성분을 겹쳐 먹게 돼요."
+                        : "두 영양제에 같은 성분(" + joined + ")이 들어 있어요. 함량은 비교하지 않았으니 제품 표시량을 확인하세요.";
+                String source = isDrug ? "식약처 의약품 제품 허가정보" : "식품안전나라 건강기능식품 기준규격";
+                out.add(new Issue(RiskLevel.CAUTION, IssueType.SAME_INGREDIENT, List.of(a.name(), b.name()),
+                        shown, desc, EvidenceType.CALC, source, null));
+            }
+        }
+    }
+
+    private static void efficacyDup(List<Item> drugs, Map<String, Set<String>> efficacyByDrug, List<Issue> out) {
+        for (int i = 0; i < drugs.size(); i++) {
+            for (int j = i + 1; j < drugs.size(); j++) {
+                Item a = drugs.get(i);
+                Item b = drugs.get(j);
+                Set<String> groups = new LinkedHashSet<>(efficacyByDrug.getOrDefault(a.externalId(), Set.of()));
+                groups.retainAll(efficacyByDrug.getOrDefault(b.externalId(), Set.of()));
+                Set<String> commonIng = new HashSet<>(a.names());
+                commonIng.retainAll(b.names());
+                // 같은 성분이 있으면 SAME_INGREDIENT로 이미 알렸으므로 생략
+                if (groups.isEmpty() || !commonIng.isEmpty()) {
+                    continue;
+                }
+                out.add(new Issue(RiskLevel.CAUTION, IssueType.EFFICACY_DUP, List.of(a.name(), b.name()), List.of(),
+                        "두 약이 같은 효능군(" + String.join(", ", groups) + ")에 속해요. 같은 효과를 내는 약을 겹쳐 먹게 될 수 있어요.",
+                        EvidenceType.OFFICIAL, "식약처 DUR 효능군 중복주의", null));
+            }
+        }
+    }
+
+    private static void foodInteraction(List<Item> drugs, List<Item> foods, List<KeywordRule> keywords, List<Issue> out) {
+        for (Item food : foods) {
+            // 음식 이름에 키워드·별칭이 들어 있으면 그 키워드에 해당하는 음식으로 본다 (예: '맥주' → 술)
+            List<KeywordRule> matched = keywords.stream()
+                    .filter(k -> k.terms().stream().anyMatch(t -> KeywordMatcher.contains(food.name(), t)))
+                    .toList();
+            for (Item drug : drugs) {
+                String text = drug.interactionText();
+                if (text == null || text.isBlank()) {
+                    continue;
+                }
+                for (KeywordRule k : matched) {
+                    Optional<String> sentence = k.terms().stream()
+                            .map(t -> KeywordMatcher.sentenceWith(text, t))
+                            .flatMap(Optional::stream)
+                            .findFirst();
+                    sentence.ifPresent(s -> out.add(new Issue(k.level(), IssueType.FOOD_INTERACTION,
+                            List.of(drug.name(), food.name()), List.of(),
+                            k.description() + " (참고: 아래 근거 문장을 직접 확인하세요)",
+                            EvidenceType.TEAM, "e약은요 주의 문장 · 키워드 근거 " + k.sourceUrl(), s)));
+                }
+            }
+        }
+    }
+
+    private static String pairKey(String x, String y) {
+        return x.compareTo(y) <= 0 ? x + "+" + y : y + "+" + x;
+    }
+}
