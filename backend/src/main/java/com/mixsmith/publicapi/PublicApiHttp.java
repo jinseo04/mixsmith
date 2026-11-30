@@ -111,15 +111,20 @@ public class PublicApiHttp {
         }
     }
 
-    /** items가 배열 / {item: [...]} / {item: {...}} 인 경우를 모두 목록으로 */
-    private static List<JsonNode> rowsOf(JsonNode items) {
+    /**
+     * items가 배열 / {item: [...]} / {item: {...}} / [{item: {...}}, ...] 인 경우를 모두 목록으로.
+     * 마지막 형식은 DUR 성분정보 API가 쓴다.
+     */
+    static List<JsonNode> rowsOf(JsonNode items) {
         List<JsonNode> rows = new ArrayList<>();
         JsonNode target = items;
         if (items.isObject() && items.has("item")) {
             target = items.get("item");
         }
         if (target.isArray()) {
-            target.forEach(rows::add);
+            for (JsonNode row : target) {
+                rows.add(row.isObject() && row.size() == 1 && row.has("item") ? row.get("item") : row);
+            }
         } else if (target.isObject()) {
             rows.add(target);
         }

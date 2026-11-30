@@ -7,7 +7,6 @@
 | 담당 | 브랜치 | 건드리는 곳 | 시작일 | 메모 |
 | --- | --- | --- | --- | --- |
 | (예) jinseo04 | `feature/검색-추천` | `frontend/src/components/ProductSearch.jsx` | 2026-11-30 | 비슷한 이름 추천 |
-| SH0315 | `fix/dur-taboo-ingredient` | `backend/.../publicapi/DurClient.java`, `check/CheckService.java`, `check/CheckEngine.java`(병용금기 부분), `application.yml` | 2026-11-30 | DUR 병용금기를 성분 기준 API로 전환 |
 
 ## 완료
 
@@ -18,19 +17,12 @@
 | jinseo04 | `feature/search-suggest` | 검색 화면: 비슷한 이름 추천(`frontend/src/similar.js`), 품목 선택 시 결과 목록 닫기 | `npm run build` 통과. 브라우저에서 직접 눌러 보는 확인은 아직 안 함 |
 | SH0315 | `fix/mac-gradlew` | Mac/Linux에서 `./gradlew` 실행 권한 추가, `backend/data/`를 .gitignore에 추가 | Windows에는 영향 없음 |
 | SH0315 | `fix/ingredient-normalize` | 성분명 정규화: 제형·가공 단어(granules, micronized, coated, powder 등)와 함량 숫자, bisulfate 염을 떼고 비교해 같은 성분 중복을 놓치지 않게 함 | 이미 DB에 저장된 약은 그 약을 한 번 다시 검색해야 새 기준으로 바뀜(판정은 DB 값을 씀). 확인 못 함: Windows |
+| SH0315 | `fix/dur-taboo-ingredient` | DUR 병용금기를 성분 기준 API(`DURIrdntInfoService03`)로 전환. 전체 성분 쌍(약 1,800줄, 삭제 규칙 제외)을 처음 한 번 받아 캐시하고 담은 약끼리 양방향·복합 규칙까지 비교. `[{item:{}}]` 응답 모양 처리 추가 | 키에 **DUR 성분정보 활용신청** 필요. 첫 판정만 약 2.5초(이후 캐시). 확인함: 케토롤락+피록시캄/아스피린/이부프로펜, 클래리스로마이신+심바스타틴 = 위험, 아스피린+아세트아미노펜 = 안전. 확인 못 함: Windows, 화면에서 직접 클릭 |
 
 ## 아이디어 · 할 일
 
-- **[다음 작업] DUR 병용금기를 성분 기준 API로 바꾸기** (SH0315, 2026-11-30 조사)
-  - 문제: 지금 쓰는 제품 기준 API(`DURPrdlstInfoService03/getUsjntTabooInfoList03`)는 한 줄이 "내 제품 ↔ 상대 제품" 쌍이라 같은 성분이 제품 수만큼 반복된다. 케토롤락(케토라신정)은 1,383줄인데 `DurClient`가 앞 500줄(`MAX_PAGES = 5`)만 읽어서 **케토롤락 + 피록시캄 병용금기를 놓치고** "일부 확인 불가"로 나온다.
-  - 해결: 성분 기준 API `https://apis.data.go.kr/1471000/DURIrdntInfoService03/getUsjntTabooInfoList02`를 쓴다. 식약처 병용금기 **전체가 1,836쌍**뿐이라 서버가 전체를 한 번 받아 캐시해 두고, 담은 약들의 성분끼리 짝지어 목록에 있으면 "위험"으로 판정한다. 한도 숫자가 필요 없고 발표 때 설명하기 쉽다.
-  - 응답 메모: `items`가 `[{"item": {...}}]` 형태. 주요 필드 `INGR_CODE`, `INGR_ENG_NAME`(예: Ketorolac), `MIXTURE_INGR_CODE`, `MIXTURE_INGR_ENG_NAME`, `PROHBT_CONTENT`, `DEL_YN`. `ingrCode=D000274`로 조회하면 케토롤락 금기 34건(피록시캄 포함). `ingrName` 파라미터는 걸러지지 않는다.
-  - 성분 비교는 `IngredientNormalizer`로 영문명을 맞추면 된다 ("Ketorolac Tromethamine" → "ketorolac").
-  - 바꿀 곳: `DurClient`, `CheckService`, `application.yml`(새 주소), 판정 테스트(케토롤락 + 피록시캄 = 위험), `.env.example`·README 안내.
-  - 키: data.go.kr에서 **"의약품안전사용서비스(DUR)성분정보"**를 따로 활용신청해야 한다(품목정보와 별개). jinseo04 키는 신청 완료.
 - 비슷한 이름 추천은 지금 "검색해서 본 이름"만 후보로 씁니다. 처음 검색하는 품목까지 추천하려면 백엔드에 이름 목록/자동완성 API가 필요합니다.
 
 ## 확인 못 한 것
 
-- 공공 API 실제 응답으로 DUR 병용금기가 잡히는지 (`README.md`의 "아직 검증하지 않은 것" 참고)
-  - 2026-11-30 확인: 케토롤락+아스피린, 케토롤락+이부프로펜, 클래리스로마이신+심바스타틴은 "위험"으로 잡힘. 케토롤락+피록시캄은 놓침(위 "다음 작업" 참고).
+- (DUR 병용금기 실제 응답 확인은 `fix/dur-taboo-ingredient`에서 완료)

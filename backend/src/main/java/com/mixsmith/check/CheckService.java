@@ -83,11 +83,11 @@ public class CheckService {
         }
 
         // 2-2) 약이 2개 이상일 때만 DUR 조회 (비교할 짝이 있어야 의미가 있음)
-        Map<String, List<TabooRule>> taboo = new HashMap<>();
+        List<TabooRule> taboo = List.of();
         Map<String, Set<String>> efficacy = new HashMap<>();
         if (drugs.size() >= 2) {
+            taboo = loadTaboo(warnings);
             for (Product d : drugs) {
-                loadTaboo(d, taboo, warnings);
                 loadEfficacy(d, efficacy, warnings);
             }
         }
@@ -119,17 +119,19 @@ public class CheckService {
         return response;
     }
 
-    private void loadTaboo(Product d, Map<String, List<TabooRule>> taboo, List<Warning> warnings) {
+    /** 식약처 병용금기 성분 쌍 전체 (처음 한 번만 공공 API를 부르고 이후엔 캐시) */
+    private List<TabooRule> loadTaboo(List<Warning> warnings) {
         try {
-            DurClient.TabooResult r = durClient.taboo(d.getExternalId(), d.getName());
-            taboo.put(d.getExternalId(), r.rows().stream()
-                    .map(row -> new TabooRule(row.ingrEngName(), row.mixtureIngrEngName(), row.prohibitContent()))
-                    .toList());
+            DurClient.TabooResult r = durClient.tabooAll();
             if (r.truncated()) {
-                warnings.add(new Warning("DUR 병용금기", d.getName() + ": 결과가 많아 앞부분만 확인했어요."));
+                warnings.add(new Warning("DUR 병용금기", "병용금기 목록이 예상보다 많아 앞부분만 확인했어요."));
             }
+            return r.rows().stream()
+                    .map(row -> new TabooRule(row.ingredients(), row.mixtureIngredients(), row.prohibitContent()))
+                    .toList();
         } catch (PublicApiException e) {
-            warnings.add(new Warning(e.getApi(), d.getName() + "의 병용금기를 확인하지 못했어요."));
+            warnings.add(new Warning(e.getApi(), "병용금기를 확인하지 못했어요."));
+            return List.of();
         }
     }
 

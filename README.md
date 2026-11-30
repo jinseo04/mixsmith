@@ -53,7 +53,7 @@ notepad .env
 
 | 항목 | 설명 |
 | --- | --- |
-| `DATA_GO_KR_KEY` | 공공데이터포털 인증키. **디코딩 키**를 넣습니다. 서버가 한 번만 인코딩합니다(이중 인코딩 방지) |
+| `DATA_GO_KR_KEY` | 공공데이터포털 인증키. **디코딩 키**를 넣습니다. 서버가 한 번만 인코딩합니다(이중 인코딩 방지). 이 키로 **"DUR 품목정보"와 "DUR 성분정보"를 둘 다** 활용신청해야 합니다(병용금기는 성분정보를 씀) |
 | `FOODSAFETY_KEY` | 식품안전나라 인증키 |
 | `FOODSAFETY_SERVICE_ID` | 기본값 `I0030` 그대로 두면 됩니다 |
 | `DB_USERNAME` | MySQL 사용자 (기본 `root`) |
@@ -145,11 +145,11 @@ GitHub에서 Pull Request를 만들어 확인한 뒤 `main`에 합칩니다. 규
 - 공공 API 일부 실패 시 200 + warnings → `CheckService`
 - `noRollbackFor`를 단 이유(UnexpectedRollbackException) → `ProductService.ensure`
 - `@Cacheable`이 같은 클래스 안에서 안 먹는 이유 → `DurClient`
+- 병용금기를 제품 기준이 아니라 성분 기준 API로 받는 이유(제품 기준은 같은 성분이 제품 수만큼 반복돼 한 약에 1,000줄이 넘음, 성분 기준은 전체 약 1,800쌍) → `DurClient.tabooAll`, `CheckEngine.durTaboo`
 - '수술'에서 '술'을 찾는 오탐 방지 → `KeywordMatcher`
 
 ## 아직 검증하지 않은 것 (실행해 보고 확인)
 
 - 허가정보에서 `item_seq`로 조회가 되는지 (안 돼도 검색으로 담은 약은 DB에서 꺼내므로 동작함)
-- DUR을 제품명으로 검색했을 때 우리 약(ITEM_SEQ)이 결과에 들어오는지 — 안 들어오면 병용금기를 놓칩니다
 - 식품영양성분 DB(`FoodNtrCpntDbInfo03`) 주소와 검색 정확도 — 주소가 다르면 `application.yml`의 `public-api.urls`만 고치면 됩니다
 - 식품안전나라 `PRDLST_REPORT_NO` 조건 검색
