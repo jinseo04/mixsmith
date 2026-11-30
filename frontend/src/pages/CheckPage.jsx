@@ -19,7 +19,7 @@ export default function CheckPage() {
   // 담기·빼기 결과는 토스트로 알려 준다 (판정 오류처럼 오래 봐야 하는 건 화면 안에 그대로)
   const addToBasket = (p) => {
     if (basket.some((b) => b.type === p.type && b.externalId === p.externalId)) {
-      toast.error(`'${shortName(p.name)}'은(는) 이미 담았어요.`);
+      toast.error('이미 담은 항목이에요.');
       return;
     }
     if (basket.length >= 10) {
@@ -46,9 +46,9 @@ export default function CheckPage() {
   const addToMyList = async (p) => {
     try {
       await api.post('/me/items', { type: p.type, externalId: p.externalId });
-      toast.success(`'${shortName(p.name)}'을(를) 내 목록에 추가했어요.`);
+      toast.success('내 목록에 추가했어요.');
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(err.response?.status === 409 ? '이미 내 목록에 있는 항목이에요.' : errorMessage(err));
     }
   };
 

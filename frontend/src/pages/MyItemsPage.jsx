@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../api.js';
 import ProductSearch from '../components/ProductSearch.jsx';
 import ResultView from '../components/ResultView.jsx';
-import { shortName, useToast } from '../components/Toast.jsx';
+import { useToast } from '../components/Toast.jsx';
 
 const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
@@ -20,9 +20,9 @@ export default function MyItemsPage() {
     try {
       await api.post('/me/items', { type: p.type, externalId: p.externalId });
       load();
-      toast.success(`'${shortName(p.name)}'을(를) 내 목록에 추가했어요.`);
+      toast.success('내 목록에 추가했어요.');
     } catch (err) {
-      toast.error(errorMessage(err)); // 예: 이미 내 목록에 있는 품목입니다.
+      toast.error(err.response?.status === 409 ? '이미 내 목록에 있는 항목이에요.' : errorMessage(err));
     }
   };
 
@@ -30,7 +30,7 @@ export default function MyItemsPage() {
     try {
       await api.delete(`/me/items/${item.id}`);
       load();
-      toast.info(`'${shortName(item.product.name)}'을(를) 내 목록에서 삭제했어요.`);
+      toast.info('내 목록에서 삭제했어요.');
     } catch (err) {
       toast.error(errorMessage(err));
     }
