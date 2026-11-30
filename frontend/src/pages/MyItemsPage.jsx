@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../api.js';
 import ProductSearch from '../components/ProductSearch.jsx';
 import ResultView from '../components/ResultView.jsx';
+import { useToast } from '../components/Toast.jsx';
 
 const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
@@ -10,26 +11,28 @@ export default function MyItemsPage() {
   const [items, setItems] = useState([]);
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
+  const toast = useToast();
 
   const load = () => api.get('/me/items').then((res) => setItems(res.data)).catch((err) => setMessage(errorMessage(err)));
   useEffect(() => { load(); }, []);
 
   const add = async (p) => {
-    setMessage('');
     try {
       await api.post('/me/items', { type: p.type, externalId: p.externalId });
       load();
+      toast.success('내 목록에 추가했어요.');
     } catch (err) {
-      setMessage(errorMessage(err));
+      toast.error(err.response?.status === 409 ? '이미 내 목록에 있는 항목이에요.' : errorMessage(err));
     }
   };
 
-  const remove = async (id) => {
+  const remove = async (item) => {
     try {
-      await api.delete(`/me/items/${id}`);
+      await api.delete(`/me/items/${item.id}`);
       load();
+      toast.info('내 목록에서 삭제했어요.');
     } catch (err) {
-      setMessage(errorMessage(err));
+      toast.error(errorMessage(err));
     }
   };
 
@@ -56,7 +59,7 @@ export default function MyItemsPage() {
                 <span className="tag">{TYPE_LABEL[it.product.type]}</span> {it.product.name}
                 <div className="muted small">{it.product.ingredients.join(', ')}</div>
               </div>
-              <button className="link" onClick={() => remove(it.id)}>삭제</button>
+              <button className="link" onClick={() => remove(it)}>삭제</button>
             </li>
           ))}
         </ul>

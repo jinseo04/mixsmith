@@ -24,6 +24,12 @@ public class ProductController {
         return productService.search(type, q);
     }
 
+    /** GET /api/products/popular?type=DRUG&q=타이 (공개) → 이름에 '타이'가 들어간 품목 중 판정에 많이 쓰인 이름 최대 3개 */
+    @GetMapping("/popular")
+    public List<String> popular(@RequestParam ProductType type, @RequestParam String q) {
+        return productService.popularNames(type, q);
+    }
+
     /** GET /api/products/DRUG/202106954 (공개) */
     @GetMapping("/{type}/{externalId}")
     public ProductDetailResponse detail(@PathVariable ProductType type, @PathVariable String externalId) {

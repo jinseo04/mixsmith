@@ -63,6 +63,18 @@ public class ProductService {
         return ProductDetailResponse.from(p);
     }
 
+    /** 검색창 추천: 이름에 q가 들어간 품목 중 판정에 많이 쓰인 이름 (DB만 조회, 공공 API 안 부름) */
+    @Transactional(readOnly = true)
+    public List<String> popularNames(ProductType type, String q) {
+        String query = q == null ? "" : q.trim();
+        if (query.length() < 2) {
+            return List.of();
+        }
+        return productRepository
+                .findTop3ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(type, query, 0)
+                .stream().map(Product::getName).toList();
+    }
+
     /**
      * 판정·내 목록 추가에서 쓴다. 공공 API 실패 시 PublicApiException.
      * noRollbackFor: 판정(CheckService)은 이 예외를 잡고 '일부 확인 불가'로 계속 진행한다.

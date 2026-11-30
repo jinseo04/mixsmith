@@ -2,6 +2,7 @@ package com.mixsmith.product;
 
 import com.mixsmith.common.BaseEntity;
 import jakarta.persistence.CascadeType;
+import org.hibernate.annotations.ColumnDefault;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,6 +49,11 @@ public class Product extends BaseEntity {
     @Column(name = "fetched_at", nullable = false)
     private LocalDateTime fetchedAt;
 
+    /** 판정에 쓰인 횟수 (모든 사용자 합계). 검색창의 '많이 찾는 이름' 추천 순위에 쓴다 */
+    @ColumnDefault("0")
+    @Column(name = "check_count", nullable = false)
+    private int checkCount;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductIngredient> ingredients = new ArrayList<>();
 
@@ -65,6 +71,10 @@ public class Product extends BaseEntity {
         this.name = name;
         this.company = company;
         this.fetchedAt = LocalDateTime.now();
+    }
+
+    public void increaseCheckCount() {
+        this.checkCount++;
     }
 
     public void updateInteractionText(String text) {

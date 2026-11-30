@@ -3,6 +3,7 @@ import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import ProductSearch from '../components/ProductSearch.jsx';
 import ResultView from '../components/ResultView.jsx';
+import { shortName, useToast } from '../components/Toast.jsx';
 
 const TYPE_LABEL = { DRUG: '약', SUPPLEMENT: '영양제', FOOD: '음식' };
 
@@ -13,26 +14,41 @@ export default function CheckPage() {
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const toast = useToast();
 
+  // 담기·빼기 결과는 토스트로 알려 준다 (판정 오류처럼 오래 봐야 하는 건 화면 안에 그대로)
   const addToBasket = (p) => {
-    setMessage('');
     if (basket.some((b) => b.type === p.type && b.externalId === p.externalId)) {
-      setMessage('이미 담은 품목이에요.');
+      toast.error('이미 담은 항목이에요.');
       return;
     }
     if (basket.length >= 10) {
-      setMessage('10개까지 담을 수 있어요.');
+      toast.error('10개까지 담을 수 있어요.');
       return;
     }
     setBasket([...basket, p]);
+    toast.success(`'${shortName(p.name)}'을(를) 담았어요 (${basket.length + 1}/10)`);
+  };
+
+  const removeFromBasket = (b) => {
+    const index = basket.indexOf(b);
+    setBasket(basket.filter((x) => x !== b));
+    toast.info(`'${shortName(b.name)}'을(를) 뺐어요`, {
+      // 되돌리기: 뺀 자리에 다시 넣는다 (그 사이 같은 품목을 다시 담았으면 그대로 둔다)
+      action: {
+        label: '되돌리기',
+        onClick: () => setBasket((cur) => (cur.some((x) => x.type === b.type && x.externalId === b.externalId)
+          ? cur : [...cur.slice(0, index), b, ...cur.slice(index)])),
+      },
+    });
   };
 
   const addToMyList = async (p) => {
     try {
       await api.post('/me/items', { type: p.type, externalId: p.externalId });
-      setMessage(`'${p.name}'을(를) 내 목록에 추가했어요.`);
+      toast.success('내 목록에 추가했어요.');
     } catch (err) {
-      setMessage(errorMessage(err));
+      toast.error(err.response?.status === 409 ? '이미 내 목록에 있는 항목이에요.' : errorMessage(err));
     }
   };
 
@@ -68,7 +84,7 @@ export default function CheckPage() {
               <div>
                 <span className="tag">{TYPE_LABEL[b.type]}</span> {b.name}
               </div>
-              <button className="link" onClick={() => setBasket(basket.filter((x) => x !== b))}>빼기</button>
+              <button className="link" onClick={() => removeFromBasket(b)}>빼기</button>
             </li>
           ))}
         </ul>

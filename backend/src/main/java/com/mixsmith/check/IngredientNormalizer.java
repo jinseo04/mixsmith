@@ -53,6 +53,33 @@ public final class IngredientNormalizer {
         return s.isEmpty() ? saltStripped : s;
     }
 
+    /** 한글 성분명 끝에 붙는 염·수화물·제형 표기. 화면에는 영문과 같은 기준으로 떼고 보여 준다 */
+    private static final Pattern KO_SUFFIX = Pattern.compile(
+            "(브롬화수소산염|염산염|말레산염|타르타르산염|황산염|인산염|시트르산염|메실산염|베실산염|숙신산염|푸마르산염"
+                    + "|아세트산염|트로메타민염|트로메타민|[일이삼]?수화물|무수물|과립|미분화|장용성|장용)$");
+
+    /**
+     * "[M040353]아세트아미노펜과립" → "아세트아미노펜", "슈도에페드린염산염" → "슈도에페드린",
+     * "과아세트산4%" → "과아세트산", "오제녹사신(미분화)" → "오제녹사신"
+     */
+    public static String normalizeKo(String name) {
+        if (name == null) {
+            return "";
+        }
+        String s = name.replaceAll("\\[.*?]|\\(.*?\\)", "")     // 코드·괄호 설명
+                .replaceAll("\\d+(\\.\\d+)?%$", "")                // 끝의 함량 %
+                .replaceAll("\\s+", "").trim();
+        String prev;
+        do {
+            prev = s;
+            String stripped = KO_SUFFIX.matcher(s).replaceAll("");
+            if (stripped.length() >= 2) { // 이름이 통째로 사라지지 않게
+                s = stripped;
+            }
+        } while (!s.equals(prev));
+        return s;
+    }
+
     private static String squash(String s) {
         return s.replaceAll("\\s+", " ").trim();
     }

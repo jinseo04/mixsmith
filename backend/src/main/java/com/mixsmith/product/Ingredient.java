@@ -1,5 +1,6 @@
 package com.mixsmith.product;
 
+import com.mixsmith.check.IngredientKoDictionary;
 import com.mixsmith.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -47,8 +48,14 @@ public class Ingredient extends BaseEntity {
         if (efficacyGroup != null && !efficacyGroup.isBlank()) this.efficacyGroup = efficacyGroup;
     }
 
-    /** 화면 표시용 이름 */
+    /** 화면 표시용 이름: 저장된 한글명 → 약 성분 사전(영문→한글) → 영문 순서로 쓴다 */
     public String displayName() {
-        return nameKo != null ? nameKo : stdName;
+        if (nameKo != null) {
+            return nameKo;
+        }
+        if (kind == IngredientKind.DRUG) {
+            return IngredientKoDictionary.find(stdName).orElse(stdName);
+        }
+        return stdName;
     }
 }
