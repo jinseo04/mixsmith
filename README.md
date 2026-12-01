@@ -170,7 +170,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 | `/history`, `/history/:id` | 판정 기록 (보기·개별 삭제·전체 삭제) | 회원 | `GET·DELETE /checks`, `GET·DELETE /checks/{id}` |
 | `/admin` | API 호출 현황 · 음식 키워드 사전 · 회원 관리 | 관리자 | `GET /admin/stats`, `/admin/food-keywords`, `/admin/members` |
 
-복용 알림·기록 화면(와이어프레임 07)은 만들지 않았어요. 함량(mg) 데이터가 없어서 '함량' 칸은 "정보 없음"으로 보이고, 카페인 합계 판정도 하지 않아요.
+**범위에서 뺀 기능 (2026-12-01 팀 합의)**: 복용 알림(`@Scheduled`)·날짜별 복용 기록 화면(와이어프레임 07)과 영양제 1일 섭취 상한 합산 판정은 넣지 않아요. 영양제끼리는 같은 성분이 겹치는지만 알려 줘요. 함량(mg) 데이터가 없어서 '함량' 칸은 "정보 없음"으로 보이고, 카페인 합계 판정도 하지 않아요.
 
 ## 발표 질문 대비로 코드에 주석을 달아 둔 곳
 
