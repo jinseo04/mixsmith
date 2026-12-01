@@ -128,6 +128,8 @@ button.danger-btn { background: var(--danger); border-color: var(--danger); colo
 .tag.gray { background: var(--soft); color: var(--muted); margin-left: 4px; }
 .pager { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
 .detail h2 { font-size: 17px; }
+/* 안내 문구: 한글이 글자 중간(보여|요)에서 끊기지 않게 단어 단위로 줄바꿈하고, 줄 길이를 고르게 */
+.detail-empty { word-break: keep-all; text-wrap: balance; }
 .detail-block { margin: 14px 0; }
 .detail-block h4 { margin: 0 0 6px; font-size: 14px; }
 .detail-block p { margin: 0; font-size: 14px; }

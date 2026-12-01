@@ -255,7 +255,7 @@ export default function SearchPage() {
         </section>
 
         <aside className="card detail">
-          {!selected && <p className="muted">목록에서 품목을 누르면 효능, 성분, 주의 문구가 여기에 보여요.</p>}
+          {!selected && <p className="muted detail-empty">목록에서 품목을 누르면 효능, 성분, 주의 문구가 여기에 보여요.</p>}
           {selected && (
             <>
               <h2>품목 상세 — {selected.name}</h2>
