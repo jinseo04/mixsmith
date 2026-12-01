@@ -143,9 +143,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .ask, .answer { min-width: 0; }
 .slot { display: inline-flex; align-items: center; gap: 8px; vertical-align: baseline; margin: 0 2px; padding: 0 12px; border-radius: 12px;
   font: inherit; font-size: .86em; line-height: 1.55; letter-spacing: -0.02em; white-space: nowrap; max-width: 100%; }
-.slot.filled { white-space: normal; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand-strong); border: 1.5px solid color-mix(in srgb, var(--brand) 30%, transparent); padding-right: 6px; }
-.slot-type { font-size: .5em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--brand); letter-spacing: 0; }
-.slot-x { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+/* 칩은 안쪽 '제품명' 글자의 기준선으로 문장과 줄을 맞춘다 (작은 '약/음식' 표시 기준이면 칩 전체가 6px쯤 내려가 '이랑'이 떠 보임) */
+.slot.filled { align-items: baseline; white-space: normal; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand-strong); border: 1.5px solid color-mix(in srgb, var(--brand) 30%, transparent); padding-right: 6px; }
+.slot-type { align-self: center; font-size: .5em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--brand); letter-spacing: 0; }
+.slot-x { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--brand); font-size: 13px; font-weight: 700; }
 .slot-x:hover { background: color-mix(in srgb, var(--brand) 14%, transparent); }
 button.slot.empty, button.slot.more { border: 1.5px dashed #b9b2a4; background: var(--bg); color: var(--muted); font-weight: 500; cursor: pointer; }
