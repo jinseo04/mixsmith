@@ -111,7 +111,7 @@ export default function HomePage() {
             </div>
           </div>
           <SearchAutocomplete type={type} placeholder={PLACEHOLDER[type]} onPick={basket.add} />
-          {keywords.length > 0 && (
+          {type === 'FOOD' && keywords.length > 0 && ( /* 자주 담는 음식은 '음식'을 골랐을 때만 */
             <div className="quick">
               <span className="muted small">자주 담는 음식</span>
               {keywords.map((k) => (
