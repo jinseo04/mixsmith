@@ -57,7 +57,7 @@ export default function HistoryDetailPage() {
       {error && <p className="error">{error}</p>}
       <ResultView result={result} showSaved={false} />
       {result && !error && (
-        <p><button type="button" className="link danger" onClick={() => setAsking(true)}>이 기록 삭제</button></p>
+        <div className="history-detail-actions"><button type="button" className="danger-outline" onClick={() => setAsking(true)}>이 기록 삭제</button></div>
       )}
       <ConfirmDialog open={asking} {...(result ? deleteDialogText(result.productNames) : {})}
                      busy={deleting} onConfirm={remove} onCancel={() => setAsking(false)} />

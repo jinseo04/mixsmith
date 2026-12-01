@@ -54,12 +54,12 @@ export default function HistoryPage() {
           const level = levelOf(h.overallLevel, h.complete);
           return (
             <li key={h.id}>
-              <Link to={`/history/${h.id}`}>
+              <Link to={`/history/${h.id}`} className="history-name">
                 <span className={`badge ${level.cls}`}>{level.label}</span> {h.productNames}
               </Link>
-              <span className="actions">
+              <span className="history-actions">
                 <span className="muted small nowrap">{formatDateTime(h.createdAt)}</span>
-                <button type="button" className="link danger small"
+                <button type="button" className="danger-outline"
                         onClick={() => setTarget(h)} aria-label={`${h.productNames} 기록 삭제`}>
                   삭제
                 </button>
