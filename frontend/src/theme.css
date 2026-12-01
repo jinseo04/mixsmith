@@ -193,6 +193,11 @@ button.slot.more { border-style: solid; font-size: .7em; }
 .tabs-bar .tabs-line { border-bottom: 0; margin-bottom: 0; flex-wrap: wrap; }
 .tabs-bar .danger-outline { margin-left: auto; }
 
+/* ---- 품목 검색 페이지 번호: 넘치면 줄바꿈, '…'은 버튼과 같은 높이 ---- */
+.pager { flex-wrap: wrap; align-items: center; }
+.pager button { min-width: 36px; }
+.pager-gap { min-width: 20px; text-align: center; color: var(--muted); }
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }
@@ -209,6 +214,10 @@ button.slot.more { border-style: solid; font-size: .7em; }
   .preview-row { flex-direction: column; align-items: flex-start; padding: 16px; }
   .preview-inline { width: 100%; }
   .banner { padding: 16px; }
+  /* 페이지 번호: 버튼을 조금 작게 해서 9칸(‹ 1 … 5 6 7 … 12 ›)이 한 줄에 */
+  .pager { gap: 4px; }
+  .pager button { min-width: 32px; padding: 6px 0; font-size: 13px; }
+  .pager-gap { min-width: 14px; }
   .banner .btn, .banner button { width: 100%; text-align: center; }
   /* 로그인하면 메뉴가 4개(판정 기록 포함)라 390px 폭에 들어가게 간격을 줄임 */
   .header nav { gap: 0; }
