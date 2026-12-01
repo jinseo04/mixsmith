@@ -69,8 +69,8 @@ export default function HomePage() {
           </div>
 
           <label className="label" htmlFor="home-search">품목 이름</label>
-          <SearchAutocomplete type={type} placeholder={PLACEHOLDER[type]} onPick={basket.add} />
-          <p className="muted small">입력하면 공공 API 검색 결과가 자동완성 목록으로 떠요.</p>
+          <SearchAutocomplete type={type} placeholder={PLACEHOLDER[type]} onPick={basket.add}
+                              hint="입력하면 공공 API 검색 결과가 이 자리에 목록으로 떠요." />
           {type === 'FOOD' && keywords.length > 0 && (
             <div className="chips">
               <span className="muted small">빠른 선택 (누르면 담겨요):</span>

@@ -21,7 +21,7 @@ async function loadPopular(type, query) {
  * - 목록은 4개 높이만 보이고 나머지는 스크롤해서 찾는다.
  * - 목록 아래에 '혹시 이 이름을 찾으시나요?'로 많이 찾는 이름을 보여 준다 (누르면 그 이름으로 검색).
  */
-export default function SearchAutocomplete({ type, onPick, placeholder }) {
+export default function SearchAutocomplete({ type, onPick, placeholder, hint }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -102,6 +102,10 @@ export default function SearchAutocomplete({ type, onPick, placeholder }) {
         <button type="submit" className="outline" disabled={!results[0]}>추가</button>
       </form>
 
+      {/* 안내 문구 자리에 결과 목록이 펼쳐진다 (겹쳐 뜨지 않고 아래 내용을 밀어 낸다). 목록이 없을 때는 안내 문구 */}
+      {!(open && (loading || error || results.length > 0 || popular.length > 0)) && hint && (
+        <p className="muted small autocomplete-hint">{hint}</p>
+      )}
       {open && (loading || error || results.length > 0 || popular.length > 0) && (
         <div className="dropdown">
           {/* 목록: 4개 높이만 보이고 나머지는 스크롤. 마지막 줄이 살짝 잘려 보여 스크롤할 수 있다는 걸 알 수 있다 */}

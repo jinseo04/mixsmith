@@ -70,7 +70,9 @@ button.danger-btn { background: var(--danger); border-color: var(--danger); colo
 .basket-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 56px; padding: 12px; border: 1px dashed var(--muted); border-radius: 10px; }
 .autocomplete { position: relative; }
 .autocomplete .row { margin: 0; }
-.dropdown { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); overflow: hidden; }
+/* 목록은 입력칸 아래 안내 문구 자리에 그대로 들어간다 (떠 있지 않고 아래 내용을 밀어 낸다) */
+.autocomplete-hint { margin: 10px 0 0; }
+.dropdown { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 /* 4개 높이(항목 하나 약 41px)만 보이고 나머지는 스크롤. 5번째가 살짝 보이도록 조금 더 준다 */
 .dropdown-list { max-height: 186px; overflow-y: auto; }
 .dropdown-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--soft); }
