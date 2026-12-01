@@ -70,7 +70,11 @@ button.danger-btn { background: var(--danger); border-color: var(--danger); colo
 .basket-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 56px; padding: 12px; border: 1px dashed var(--muted); border-radius: 10px; }
 .autocomplete { position: relative; }
 .autocomplete .row { margin: 0; }
-.dropdown { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 300px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.dropdown { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); overflow: hidden; }
+/* 4개 높이(항목 하나 약 41px)만 보이고 나머지는 스크롤. 5번째가 살짝 보이도록 조금 더 준다 */
+.dropdown-list { max-height: 186px; overflow-y: auto; }
+.dropdown-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--soft); }
+.dropdown-suggest button { padding: 3px 10px; font-size: 13px; border-radius: 999px; }
 .dropdown-msg { margin: 0; padding: 10px 12px; }
 .dropdown-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); text-align: left; }
 .dropdown-item:hover { background: var(--soft); }
