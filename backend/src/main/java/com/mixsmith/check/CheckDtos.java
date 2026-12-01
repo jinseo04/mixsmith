@@ -39,12 +39,14 @@ public final class CheckDtos {
     /**
      * complete=false 이면 일부 공공 API를 확인하지 못한 것.
      * 문제가 0건이어도 complete=false면 화면은 '안전'이 아니라 '일부 확인 불가'로 보여야 한다.
+     * notCompared: 담은 품목 중 판정 규칙이 없어 비교하지 않은 조합 안내 (예: 약 ↔ 영양제).
+     * 공공 API 실패(warnings)와는 다른 뜻이라 따로 둔다. 등급·complete에는 영향을 주지 않는다.
      */
     public record CheckResponse(RiskLevel overallLevel, boolean complete, Long historyId, List<Issue> issues,
-                                List<ProductResult> products, List<Warning> warnings) {
+                                List<ProductResult> products, List<Warning> warnings, List<String> notCompared) {
 
         public CheckResponse withHistoryId(Long id) {
-            return new CheckResponse(overallLevel, complete, id, issues, products, warnings);
+            return new CheckResponse(overallLevel, complete, id, issues, products, warnings, notCompared);
         }
     }
 }

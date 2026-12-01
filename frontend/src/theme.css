@@ -203,6 +203,11 @@ button.slot.more { border-style: solid; font-size: .7em; }
 .pager button { min-width: 36px; }
 .pager-gap { min-width: 20px; text-align: center; color: var(--muted); }
 
+/* ---- 비교하지 않은 조합 안내 (판정 규칙이 없는 조합: '안전'으로 오해하지 않게) ---- */
+.not-compared { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink); }
+.not-compared li { margin: 2px 0; }
+.not-compared-box { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); font-size: 14px; }
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }

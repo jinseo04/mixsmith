@@ -56,6 +56,34 @@ public final class CheckEngine {
     private CheckEngine() {
     }
 
+    /** 비교하지 않는 조합 안내 문구 (판정 규칙이 없는 종류 쌍) */
+    static final String NOT_COMPARED_DRUG_SUPPLEMENT =
+            "약 ↔ 영양제는 비교하지 않았어요. 함께 먹는 약이 있다면 약사에게 확인하세요.";
+    static final String NOT_COMPARED_SUPPLEMENT_FOOD = "영양제 ↔ 음식은 비교하지 않았어요.";
+    static final String NOT_COMPARED_FOOD_FOOD = "음식끼리는 비교하지 않았어요.";
+
+    /**
+     * 담은 품목 종류를 보고, 판정 규칙이 없어 비교하지 않은 조합을 알려 준다.
+     * 판정하는 조합: 약↔약, 영양제↔영양제, 약↔음식. 나머지(약↔영양제, 영양제↔음식, 음식↔음식)는 규칙·근거 데이터가 없다.
+     * 문제를 못 찾은 것과 '비교 자체를 안 한 것'을 구분해서, 비교하지 않은 조합이 '안전'으로 오해되지 않게 한다.
+     */
+    public static List<String> notCompared(List<ProductType> types) {
+        long drugs = types.stream().filter(t -> t == ProductType.DRUG).count();
+        long supplements = types.stream().filter(t -> t == ProductType.SUPPLEMENT).count();
+        long foods = types.stream().filter(t -> t == ProductType.FOOD).count();
+        List<String> out = new ArrayList<>();
+        if (drugs > 0 && supplements > 0) {
+            out.add(NOT_COMPARED_DRUG_SUPPLEMENT);
+        }
+        if (supplements > 0 && foods > 0) {
+            out.add(NOT_COMPARED_SUPPLEMENT_FOOD);
+        }
+        if (foods > 1) {
+            out.add(NOT_COMPARED_FOOD_FOOD);
+        }
+        return out;
+    }
+
     /**
      * @param tabooRules     식약처 DUR 병용금기 성분 쌍 전체
      * @param efficacyByDrug 약 externalId → 그 약의 DUR 효능군 이름들

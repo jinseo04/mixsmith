@@ -133,6 +133,7 @@ export function pairText(products = []) {
 export function answerOf(result) {
   const head = levelOf(result.overallLevel, result.complete, (result.issues || []).length);
   const issues = result.issues || [];
+  const notes = result.notCompared || []; // 비교하지 않은 조합 안내 (예전 기록에는 없음)
   const first = issues.find((i) => i.level === result.overallLevel) || issues[0];
   const pair = first ? pairText(first.products) : '';
   const more = issues.length > 1 ? `이 밖에 ${issues.length - 1}건이 더 있어요.` : '';
@@ -140,12 +141,15 @@ export function answerOf(result) {
   const reason = (first?.description || '').replace(/\s*\(참고:[^)]*\)/g, '').trim();
   switch (head.cls) {
     case 'danger':
-      return { head, title: `아니요, ${pair}${hasBatchim(pair) ? '은' : '는'} 함께 드시면 안 돼요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
+      return { head, notes, title: `아니요, ${pair}${hasBatchim(pair) ? '은' : '는'} 함께 드시면 안 돼요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
     case 'caution':
-      return { head, title: `조심해서 드세요. ${pair}에 주의할 점이 있어요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
+      return { head, notes, title: `조심해서 드세요. ${pair}에 주의할 점이 있어요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
     case 'safe':
-      return { head, title: '네, 확인한 범위에서는 문제가 없어요.', body: '공공데이터와 등록된 규칙으로 확인했을 때 함께 먹으면 안 되는 조합을 찾지 못했어요.' };
+      // 비교하지 않은 조합(예: 약 ↔ 영양제)이 섞여 있으면 '네'라고 단정하지 않는다
+      return notes.length > 0
+        ? { head, notes, title: '비교한 조합에서는 문제가 없어요.', body: '다만 아래 조합은 판정 규칙이 없어 비교하지 않았어요.' }
+        : { head, notes, title: '네, 확인한 범위에서는 문제가 없어요.', body: '공공데이터와 등록된 규칙으로 확인했을 때 함께 먹으면 안 되는 조합을 찾지 못했어요.' };
     default:
-      return { head, title: '일부는 확인하지 못했어요.', body: '공공 API 일부가 응답하지 않아서 전부 확인하지 못했어요. 찾은 문제는 없지만 안전하다고 할 수는 없어요. 잠시 뒤 다시 확인해 주세요.' };
+      return { head, notes, title: '일부는 확인하지 못했어요.', body: '공공 API 일부가 응답하지 않아서 전부 확인하지 못했어요. 찾은 문제는 없지만 안전하다고 할 수는 없어요. 잠시 뒤 다시 확인해 주세요.' };
   }
 }

@@ -149,6 +149,11 @@ export default function HomePage() {
           <div className="answer-text">
             <h2 className="answer-title">{answer.title}</h2>
             {answer.body && <p>{answer.body}</p>}
+            {answer.notes.length > 0 && (
+              <ul className="not-compared">
+                {answer.notes.map((n) => <li key={n}>{n}</li>)}
+              </ul>
+            )}
             <p className="answer-foot">
               <Link to="/result" state={{ result }}>근거와 성분까지 자세히 보기</Link>
               <span className="muted small">의사·약사 상담을 대신하지 않아요.</span>

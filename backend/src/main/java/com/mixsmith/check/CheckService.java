@@ -112,7 +112,7 @@ public class CheckService {
                         p.ingredientList().stream().map(Ingredient::displayName).toList()))
                 .toList();
         CheckResponse response = new CheckResponse(CheckEngine.overall(issues), warnings.isEmpty(), null,
-                issues, productResults, warnings);
+                issues, productResults, warnings, CheckEngine.notCompared(items.stream().map(Item::type).toList()));
 
         // 5) 회원이면 기록 저장 (비회원은 저장하지 않음)
         if (memberId != null && !products.isEmpty()) {
