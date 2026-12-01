@@ -2,7 +2,7 @@
 
 약·영양제·음식을 담으면 함께 먹어도 되는지 판정해 주는 웹 서비스입니다. 백엔드(Spring Boot, 8080)와 프론트엔드(React + Vite, 5173)로 나뉘어 있고, ERD · REST API 명세의 결정 사항(테이블 7개, API 18개, JWT, CORS, 공공 API 6종)을 구현했습니다.
 
-> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 28개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). Windows는 아직 확인하지 못했습니다. 에러가 나면 메시지를 그대로 공유해 주세요.
+> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 39개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). Windows는 아직 확인하지 못했습니다. 에러가 나면 메시지를 그대로 공유해 주세요.
 
 ```
 mixsmith/
@@ -130,6 +130,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 4. **회원가입 → 로그인 → 같은 판정**: 빈 칸 · 형식 오류는 칸 아래에 바로 표시됩니다. 판정 결과에 '판정 기록에 저장됨' 링크가 뜨고, 판정 기록 화면에 제품명과 판정 날짜로 나타납니다.
 5. **인가(본인 확인)**: 회원 A로 판정 → 판정 기록에서 그 기록을 열어 **주소창의 번호**(`/history/12`의 12) 확인 → 회원 B로 로그인 → 주소창에 `/history/그번호` → 403 메시지
    - 화면에는 번호 대신 제품 이름과 판정 날짜가 보이고, 주소의 번호는 모든 회원이 같이 쓰는 DB 번호예요.
+   - 삭제도 같은 구조예요: 기록 목록·상세의 '삭제'(확인 창) → `DELETE /api/checks/{id}`. 남의 기록 번호로 지우려 하면 403, 로그인 안 하면 401 (`CheckHistoryService.delete`, 테스트 `CheckHistoryDeleteTest`)
 6. **인가(역할 확인)**: 일반 회원으로 `/admin` 접속 → '관리자만 들어올 수 있는 화면이에요.' (서버 403). 관리자로 로그인하면 키워드 추가·수정·삭제 가능(삭제는 확인 창)
 7. **영양제**: `종합비타민`과 `비타민D` 제품을 담아 판정 → 영양제끼리 같은 성분 중복 (아직 화면에서 확인 못 함)
 8. **CORS 재현**: `.env`에 `CORS_ENABLED=false` 추가 → 서버 재시작 → 화면에서 검색 → F12 콘솔에 CORS 에러, Network 탭에서 OPTIONS 요청 401. 스크린샷을 찍고 원래대로 돌립니다.
@@ -165,7 +166,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 | `/login`, `/signup` | 로그인(로그인 유지), 회원 가입(약관 동의·중복 확인) | 누구나 | `POST /auth/login`, `/auth/signup`, `GET /auth/check-email` |
 | `/my` | 내 복용 목록 (용량·복용 시간 수정, 자동 점검) | 회원 | `/me/items`(GET·POST·PATCH·DELETE), `POST /me/items/check`, `GET /checks` |
 | `/mypage` | 마이페이지 (정보 수정, 비밀번호 변경, 동의 철회, 탈퇴) | 회원 | `/members/me`(GET·PATCH), `PUT /members/me/password`, `GET /members/me/summary`, `DELETE /members/me/health-data`, `POST /members/me/withdraw` |
-| `/history`, `/history/:id` | 판정 기록 | 회원 | `GET /checks`, `/checks/{id}` |
+| `/history`, `/history/:id` | 판정 기록 (보기·개별 삭제) | 회원 | `GET /checks`, `GET·DELETE /checks/{id}` |
 | `/admin` | API 호출 현황 · 음식 키워드 사전 · 회원 관리 | 관리자 | `GET /admin/stats`, `/admin/food-keywords`, `/admin/members` |
 
 복용 알림·기록 화면(와이어프레임 07)은 만들지 않았어요. 함량(mg) 데이터가 없어서 '함량' 칸은 "정보 없음"으로 보이고, 카페인 합계 판정도 하지 않아요.

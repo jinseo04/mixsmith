@@ -54,6 +54,17 @@ public class CheckHistoryService {
         }
     }
 
+    /** 판정 기록 하나 삭제. 본인 기록만 (남의 기록 id를 넣으면 403, 없는 id는 404) */
+    @Transactional
+    public void delete(Long id, Long memberId) {
+        CheckHistory h = repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        // 인가 2단계: 로그인했는지(SecurityConfig) + 내 기록인지(여기). 역할만 보면 남의 기록도 지울 수 있다
+        if (!h.isOwnedBy(memberId)) {
+            throw new ApiException(ErrorCode.FORBIDDEN, "본인의 판정 기록만 삭제할 수 있습니다.");
+        }
+        repository.delete(h);
+    }
+
     /** 저장해 둔 판정 응답(JSON). 읽지 못하면 null */
     private JsonNode readResult(CheckHistory h) {
         try {

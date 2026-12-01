@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
 import ResultView from '../components/ResultView.jsx';
+import { useToast } from '../components/Toast.jsx';
+import { confirmDeleteHistory } from './HistoryPage.jsx';
 import { TYPE_LABEL, byTypeOrder, formatDateTime } from '../labels.js';
 
 export default function HistoryDetailPage() {
@@ -9,6 +11,9 @@ export default function HistoryDetailPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
+  const toast = useToast();
 
   useEffect(() => {
     setLoading(true);
@@ -17,6 +22,19 @@ export default function HistoryDetailPage() {
       .catch((err) => setError(errorMessage(err)))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const remove = async () => {
+    if (!confirmDeleteHistory(result.productNames)) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/checks/${id}`);
+      toast.success('판정 기록을 삭제했어요.');
+      navigate('/history', { replace: true }); // 지운 기록 주소로 '뒤로 가기' 하지 않게
+    } catch (err) {
+      toast.error(errorMessage(err));
+      setDeleting(false);
+    }
+  };
 
   return (
     <section className="card">
@@ -37,6 +55,11 @@ export default function HistoryDetailPage() {
       {loading && <p className="muted">불러오는 중…</p>}
       {error && <p className="error">{error}</p>}
       <ResultView result={result} showSaved={false} />
+      {result && !error && (
+        <p><button type="button" className="link danger" disabled={deleting} onClick={remove}>
+          {deleting ? '삭제 중…' : '이 기록 삭제'}
+        </button></p>
+      )}
     </section>
   );
 }
