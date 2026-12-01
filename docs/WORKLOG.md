@@ -39,6 +39,7 @@
 | SH0315 | `feature/sentence-home` | 판정 기록 메뉴를 마이페이지에서 헤더로 옮김(로그인 시 '판정 기록', 상세에서도 켜짐), 휴대폰 헤더 메뉴 간격 줄임(4개가 한 줄에) | `npm run build` 통과. 로그인 상태로 1440·390 확인 |
 | SH0315 | `feature/sentence-home` | 전체 삭제를 화면마다 따로: 판정 기록 화면 '기록 전체 삭제'(`DELETE /api/checks`), 내 복용 목록 화면 '목록 비우기'(`DELETE /api/me/items`). 로그인 토큰의 회원 번호로만 지우고 지운 개수를 돌려줌(`CheckHistoryService.deleteAll`, `UserItemService.deleteAll`). 지우기 전 확인 모달(개수와 '다른 쪽은 그대로 남아요' 안내), 끝나면 토스트. 마이페이지 건강정보 관리의 동의 철회(둘 다 삭제)는 그대로 | `./gradlew test` 41개(1개 건너뜀)·`npm run build` 통과. 실제 서버로 401(로그인 안 함)·본인 것만 삭제(다른 계정 데이터 그대로) 확인, 화면에서 두 버튼 모두 확인(임시 계정은 확인 후 삭제) |
 | SH0315 | `feature/sentence-home` | 제품명 다듬기: 허가정보 이름에 붙은 '(수출명:Newplatin Inj. …)', '(수출용)', '<전량수출용>'을 떼고 저장 (`product/ProductNames.display`, `ProductService.findOrCreate`에서 약·영양제·음식 모두). 200자를 넘는 이름 때문에 'Data too long for column name'으로 검색이 실패하던 것도 함께 해결(넘으면 200자에서 자름). 예전에 저장된 이름은 그 약이 다시 검색될 때 다듬어짐. 내 복용 목록의 '목록 비우기' 버튼을 제목 옆에서 목록 카드 탭 줄 오른쪽 끝으로 이동(`.tabs-bar`) | `./gradlew test` 46개(1개 건너뜀, `ProductNamesTest` 5개 추가)·`npm run build` 통과. 실제 서버로 '케트로'·'유니스틴' 검색해 수출명 빠진 것 확인, 화면에서 버튼 위치 확인. 판정 기록에 이미 저장된 예전 이름은 그대로 |
+| SH0315 | `chore/polish-batch` | 화면 손질 3가지: ① 판정 결과 '근거 표시 3종'을 간격·글자를 줄여 한 줄에(약 710px 이상, 휴대폰은 세로 목록) ② 품목 검색 페이지 번호가 결과가 많으면 카드 밖으로 넘치던 것을 '‹ 1 … 5 6 7 … 12 ›'처럼 처음·끝·지금 앞뒤만 보이게(`SearchPage.jsx`의 `pageList`) ③ 화면 전환 효과 0.2초 → 0.32초. 복용 알림·영양제 상한 합산 범위 제외 기록(README·WORKLOG)도 함께 | `npm run build` 통과. 1024·768·390 너비에서 근거 표시와 페이지 번호 확인('타이' 검색 60건·12페이지), 전환 시간 320ms 확인 |
 
 ## 아이디어 · 할 일
 
