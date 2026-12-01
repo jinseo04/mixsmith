@@ -10,12 +10,6 @@ import { TYPE_FILTERS } from '../searchApi.js';
 
 const PLACEHOLDER = { ALL: '예: 감기약, 비타민D, 에너지드링크', DRUG: '예: 타이레놀', SUPPLEMENT: '예: 종합비타민', FOOD: '예: 맥주' };
 
-const STEPS = [
-  { title: '품목 입력', text: '이름을 검색해 품목을 담아요' },
-  { title: '성분으로 분해', text: '공공 API에서 성분을 불러와 비교해요' },
-  { title: '신호등 결과', text: '왜 문제인지와 근거 출처를 함께 보여줘요' },
-];
-
 /** 화면 01 메인: 품목을 담고 바로 판정한다. 비회원도 가능 (회원이면 기록이 저장된다) */
 export default function HomePage() {
   const { member } = useAuth();
@@ -62,7 +56,7 @@ export default function HomePage() {
         <p className="muted">약 · 영양제 · 음식을 2~3개 입력하면 상극 조합을 신호등으로 바로 알려드려요.</p>
       </section>
 
-      <div className="grid">
+      <div className="home-stack">
         <section className="card">
           <h2>조합 바로 확인</h2>
           <div className="pills" role="group" aria-label="품목 종류">
@@ -107,45 +101,30 @@ export default function HomePage() {
           {error && <p className="error">{error}</p>}
         </section>
 
-        <section className="card">
+        {/* 즉시 결과 미리보기: 조합 바로 확인 아래에 한 줄로 */}
+        <section className="card preview-row" aria-live="polite">
           <h2>즉시 결과 미리보기</h2>
           {!result && (
-            <div className="preview-empty">
-              <SignalLight cls="unknown" />
-              <p className="muted">품목을 2개 이상 담고 '조합 확인하기'를 누르면 여기에 결과가 먼저 보여요.</p>
+            <div className="preview-inline">
+              <SignalLight cls="unknown" horizontal />
+              <span className="muted">품목을 2개 이상 담고 '조합 확인하기'를 누르면 여기에 결과가 먼저 보여요.</span>
             </div>
           )}
           {result && (
-            <>
-              <div className={`preview ${head.cls}`}>
-                <SignalLight cls={head.cls} />
-                <div>
-                  <strong className="preview-level">{head.label}</strong>
-                  <div className="muted">위험 {sum.danger}건 · 주의 {sum.caution}건</div>
-                </div>
-              </div>
-              {result.issues.length > 0 && (
-                <ul className="bullets">
-                  {result.issues.slice(0, 3).map((i, idx) => (
-                    <li key={idx}>{i.products.join(' + ')} — {ISSUE_LABEL[i.issueType]}</li>
-                  ))}
-                </ul>
+            <div className="preview-inline">
+              <SignalLight cls={head.cls} horizontal />
+              <strong className="preview-level">{head.label}</strong>
+              <span className="muted">위험 {sum.danger}건 · 주의 {sum.caution}건</span>
+              {result.issues[0] && (
+                <span className="preview-issue">
+                  {result.issues[0].products.join(' + ')} — {ISSUE_LABEL[result.issues[0].issueType]}
+                  {result.issues.length > 1 && ` 외 ${result.issues.length - 1}건`}
+                </span>
               )}
               <Link className="more" to="/result" state={{ result }}>판정 결과 자세히 보기 →</Link>
-            </>
+            </div>
           )}
-          <p className="note">신호등 = 3단계 (위험 / 주의 / 안전). 색 외에 글자로도 등급을 표시해요.</p>
         </section>
-      </div>
-
-      <div className="steps">
-        {STEPS.map((s, i) => (
-          <div key={s.title} className="step">
-            <span className="step-no" aria-hidden="true">{i + 1}</span>
-            <strong>{s.title}</strong>
-            <span className="muted">{s.text}</span>
-          </div>
-        ))}
       </div>
 
       {!member && (
