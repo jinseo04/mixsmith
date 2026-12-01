@@ -241,7 +241,8 @@ button.danger-outline:active:not(:disabled), .btn:active, .pill:active, .chip:ac
 .chip.static:active { transform: none; } /* 담은 품목 표시 칩은 버튼이 아니라 눌림 반응을 주지 않음 */
 
 /* 화면 전환: 짧게 나타남. 이전 화면은 바로 사라지므로 완전히 투명한 상태에서 시작하지 않는다(빈 화면 깜빡임 방지) */
-.page { animation: page-in var(--dur) var(--ease-out) both; }
+/* 화면 전환은 0.2초가 너무 빨라 0.32초로 (다른 움직임의 --dur 200ms는 그대로) */
+.page { animation: page-in 320ms var(--ease-out) both; }
 @keyframes page-in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes page-fade { from { opacity: .4; } to { opacity: 1; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
