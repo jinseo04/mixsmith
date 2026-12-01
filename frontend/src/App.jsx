@@ -94,6 +94,8 @@ export default function App() {
             <NavLink to="/" className={checkActive ? 'active' : undefined}>조합 확인</NavLink>
             <NavLink to="/search">품목 검색</NavLink>
             {member && <NavLink to="/my">내 복용 목록</NavLink>}
+            {/* 판정 기록은 자주 보는 곳이라 마이페이지 메뉴 대신 헤더에 둔다 (상세 /history/:id 에서도 켜짐) */}
+            {member && <NavLink to="/history">판정 기록</NavLink>}
           </nav>
           <div className="user">
             <BasketBadge />

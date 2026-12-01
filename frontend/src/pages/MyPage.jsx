@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Field from '../components/Field.jsx';
@@ -58,7 +58,6 @@ export default function MyPage() {
               {m.label} <span aria-hidden="true">›</span>
             </button>
           ))}
-          <Link className="menu-item" to="/history">판정 기록 전체 보기 <span aria-hidden="true">›</span></Link>
           <button type="button" className={section === 'withdraw' ? 'menu-item danger active' : 'menu-item danger'}
                   onClick={() => setSection('withdraw')}>회원 탈퇴</button>
         </nav>

@@ -204,7 +204,9 @@ button.slot.more { border-style: solid; font-size: .7em; }
   .preview-inline { width: 100%; }
   .banner { padding: 16px; }
   .banner .btn, .banner button { width: 100%; text-align: center; }
-  .header nav a { padding: 6px 10px; }
+  /* 로그인하면 메뉴가 4개(판정 기록 포함)라 390px 폭에 들어가게 간격을 줄임 */
+  .header nav { gap: 0; }
+  .header nav a { padding: 6px 8px; font-size: 14px; }
   .basket-badge .basket-label { display: none; }
   .basket-badge { padding: 4px; }
   .ask { padding: 20px 16px 16px; gap: 16px; }
