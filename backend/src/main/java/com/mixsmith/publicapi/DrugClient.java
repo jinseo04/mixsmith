@@ -41,17 +41,30 @@ public class DrugClient {
 
     /** e약은요의 상호작용·경고·주의 문장을 합친 것. e약은요에 없는 약이면 빈 문자열 */
     public String interactionText(String itemSeq) {
+        return easyInfo(itemSeq).interactionText();
+    }
+
+    /** e약은요의 효능 문장과 상호작용·주의 문장. e약은요에 없는 약이면 둘 다 빈 문자열 */
+    public EasyInfo easyInfo(String itemSeq) {
         List<JsonNode> rows = http.dataGoKr(EASY, http.props().urls().easyDrug(),
                 Map.of("itemSeq", itemSeq, "pageNo", "1", "numOfRows", "1")).items();
         if (rows.isEmpty()) {
-            return "";
+            return new EasyInfo("", "");
         }
         JsonNode r = rows.get(0);
-        return Stream.of("intrcQesitm", "atpnWarnQesitm", "atpnQesitm")
-                .map(f -> r.path(f).asText(""))
-                .filter(s -> !s.isBlank() && !s.equals("null"))
-                .map(s -> s.replaceAll("<[^>]+>", " ").trim()) // 간혹 섞인 HTML 태그 제거
+        String interaction = Stream.of("intrcQesitm", "atpnWarnQesitm", "atpnQesitm")
+                .map(f -> clean(r.path(f).asText("")))
+                .filter(s -> !s.isBlank())
                 .collect(Collectors.joining("\n"));
+        return new EasyInfo(clean(r.path("efcyQesitm").asText("")), interaction);
+    }
+
+    /** 간혹 섞인 HTML 태그를 지우고, 문자열 "null"은 빈 문자열로 */
+    private static String clean(String s) {
+        if (s == null || s.isBlank() || s.equals("null")) {
+            return "";
+        }
+        return s.replaceAll("<[^>]+>", " ").trim();
     }
 
     private static DrugItem toItem(JsonNode r) {
@@ -59,10 +72,19 @@ public class DrugClient {
                 r.path("ITEM_SEQ").asText(),
                 r.path("ITEM_NAME").asText(),
                 r.path("ENTP_NAME").asText(""),
-                r.path("ITEM_INGR_NAME").asText(""));
+                r.path("ITEM_INGR_NAME").asText(""),
+                clean(r.path("SPCLTY_PBLC").asText("")),
+                clean(r.path("BIG_PRDT_IMG_URL").asText("")));
     }
 
-    /** ingredientsRaw 예: "Acetaminophen/Chlorpheniramine Maleate/..." */
-    public record DrugItem(String itemSeq, String name, String company, String ingredientsRaw) {
+    /**
+     * ingredientsRaw 예: "Acetaminophen/Chlorpheniramine Maleate/..."
+     * category: 허가정보의 SPCLTY_PBLC ("일반의약품" / "전문의약품"), imageUrl: BIG_PRDT_IMG_URL. 응답에 없으면 빈 문자열
+     */
+    public record DrugItem(String itemSeq, String name, String company, String ingredientsRaw, String category,
+                           String imageUrl) {
+    }
+
+    public record EasyInfo(String efficacy, String interactionText) {
     }
 }

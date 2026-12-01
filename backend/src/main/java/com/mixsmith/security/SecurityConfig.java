@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 공개: 비회원도 검색과 판정은 가능
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/food-keywords").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/food-keywords", "/api/auth/check-email").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/check").permitAll()
                         .requestMatchers("/error").permitAll()
                         // 역할 확인: 관리자만

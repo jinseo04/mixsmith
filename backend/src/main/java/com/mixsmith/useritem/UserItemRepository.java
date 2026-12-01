@@ -12,4 +12,9 @@ public interface UserItemRepository extends JpaRepository<UserItem, Long> {
     List<UserItem> findByMemberIdOrderByIdDesc(Long memberId);
 
     boolean existsByMemberIdAndProductId(Long memberId, Long productId);
+
+    long countByMemberId(Long memberId);
+
+    /** 동의 철회·회원 탈퇴 때 내 복용 목록을 모두 지운다 */
+    void deleteByMemberId(Long memberId);
 }

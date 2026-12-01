@@ -6,9 +6,12 @@ export const api = axios.create({
   timeout: 30000,
 });
 
+// 토큰은 '로그인 유지'를 켰으면 localStorage(브라우저를 닫아도 유지), 아니면 sessionStorage(탭을 닫으면 사라짐)에 있다
+export const readToken = () => localStorage.getItem('token') || sessionStorage.getItem('token');
+
 // 요청마다 토큰을 Authorization 헤더에 붙인다
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = readToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -17,9 +20,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && localStorage.getItem('token')) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('member');
+    if (err.response?.status === 401 && readToken()) {
+      ['token', 'member'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
       window.dispatchEvent(new Event('auth-change'));
     }
     return Promise.reject(err);

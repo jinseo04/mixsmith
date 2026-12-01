@@ -120,7 +120,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 
 ## 시연 · 테스트 순서
 
-1. **비회원 판정**: 약 탭에서 `타이레놀콜드` 입력(검색 버튼 없이 자동 검색) → 담기, `타이레놀정500` → 담기, 음식 탭 빠른 선택에서 `술` 칩 누르기 → 조합 판정하기
+1. **비회원 판정**: 메인(조합 확인)의 품목 이름 칸에 `타이레놀콜드` 입력(자동 검색, 목록에서 고르면 담김) → `타이레놀정500` 담기 → '음식' 칩을 누르고 빠른 선택에서 `술` 누르기 → 조합 확인하기 → 오른쪽 미리보기의 '판정 결과 자세히 보기'
    - 기대 결과: 음식 상호작용(술, 위험, 근거 문장 표시) + 같은 성분 중복(아세트아미노펜, 주의)
    - 음식 경고는 e약은요 문장에 '술'(또는 별칭 '알코올' 등)이 있어야 나옵니다. 문장이 없는 약이면 나오지 않는 게 정상입니다.
    - 담기 · 빼기마다 화면 아래에 토스트가 뜨고, 빼기는 '되돌리기'로 복구할 수 있습니다.
@@ -139,8 +139,8 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 | 패키지 | 내용 |
 | --- | --- |
 | `security` | `SecurityConfig`(권한 규칙·CORS), `JwtProvider`(발급·검증), `JwtAuthenticationFilter` |
-| `auth`, `member` | 가입·로그인, 내 정보 |
-| `publicapi` | 공공 API 호출(타임아웃 3초/5초, 인증키 인코딩·가리기), DUR은 `@Cacheable` |
+| `auth`, `member` | 가입(약관·출생연도·이메일 중복 확인)·로그인(정지 회원 차단), 마이페이지(정보 수정·비밀번호 변경·동의 철회·탈퇴), 관리자 회원 관리(`MemberService`) |
+| `publicapi` | 공공 API 호출(타임아웃 3초/5초, 인증키 인코딩·가리기), DUR은 `@Cacheable`, 관리자 호출 현황 집계(`ApiMetrics`, 서버 메모리에 오늘 하루치) |
 | `product` | 품목·성분 엔티티, 검색 결과를 DB에 저장해 재사용, 인기 이름 순위(`PopularNameRanker`) |
 | `check` | `CheckEngine`(판정 규칙만, 순수 자바), `CheckService`(데이터 모으기·기록 저장), 성분명 정규화(`IngredientNormalizer`), 한글 성분 사전(`IngredientKoDictionary` + `resources/ingredient-ko.tsv`), 기록 이름(`HistoryNames`) |
 | `useritem`, `keyword` | 내 복용 목록, 음식 키워드 사전 |
@@ -149,10 +149,26 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 
 | 위치 | 내용 |
 | --- | --- |
-| `src/pages` | 화면 7개 (조합 확인, 로그인, 회원가입, 내 목록, 판정 기록 목록·상세, 관리자) |
-| `src/components` | `ProductSearch`(검색·자동 검색·추천), `ResultView`(판정 결과), `Field`(입력 칸 상태·인라인 오류), `Toast`(알림) |
+| `src/pages` | 화면 10개 (아래 '화면 주소' 표) |
+| `src/components` | `SearchAutocomplete`(메인 자동완성), `ProductSearch`(내 목록의 품목 추가 검색), `ResultView`(판정 결과), `SignalLight`(신호등), `Field`(입력 칸 상태·인라인 오류), `Toast`(알림) |
+| `src/basket.jsx` | 조합에 담은 품목(비회원도 쓰므로 브라우저에 저장). 메인·품목 검색 화면이 같이 씀 |
 | `src/labels.js` | 서버 영문 값 → 화면 한글(위험/주의/안전, 약/영양제/음식), 날짜 표시 |
 | `src/api.js`, `src/auth.jsx` | axios(토큰 자동 첨부), 로그인 상태 |
+
+## 화면 주소 (와이어프레임 기준)
+
+| 주소 | 화면 | 권한 | 쓰는 API |
+| --- | --- | --- | --- |
+| `/` | 메인 · 조합 바로 확인 (자동완성, 즉시 결과 미리보기) | 누구나 | `GET /products/search`, `POST /check` |
+| `/search` | 품목 검색 (이름·성분 검색, 페이지, 상세) | 누구나 | `GET /products/search`, `/products/{type}/{id}`, `/products/{type}/{id}/taboo` |
+| `/result` | 판정 결과 (`?items=`로 링크 공유) | 누구나 | `POST /check` |
+| `/login`, `/signup` | 로그인(로그인 유지), 회원 가입(약관 동의·중복 확인) | 누구나 | `POST /auth/login`, `/auth/signup`, `GET /auth/check-email` |
+| `/my` | 내 복용 목록 (용량·복용 시간 수정, 자동 점검) | 회원 | `/me/items`(GET·POST·PATCH·DELETE), `POST /me/items/check`, `GET /checks` |
+| `/mypage` | 마이페이지 (정보 수정, 비밀번호 변경, 동의 철회, 탈퇴) | 회원 | `/members/me`(GET·PATCH), `PUT /members/me/password`, `GET /members/me/summary`, `DELETE /members/me/health-data`, `POST /members/me/withdraw` |
+| `/history`, `/history/:id` | 판정 기록 | 회원 | `GET /checks`, `/checks/{id}` |
+| `/admin` | API 호출 현황 · 음식 키워드 사전 · 회원 관리 | 관리자 | `GET /admin/stats`, `/admin/food-keywords`, `/admin/members` |
+
+복용 알림·기록 화면(와이어프레임 07)은 만들지 않았어요. 함량(mg) 데이터가 없어서 '함량' 칸은 "정보 없음"으로 보이고, 카페인 합계 판정도 하지 않아요.
 
 ## 발표 질문 대비로 코드에 주석을 달아 둔 곳
 

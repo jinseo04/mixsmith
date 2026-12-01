@@ -19,6 +19,7 @@ import com.mixsmith.product.Ingredient;
 import com.mixsmith.product.Product;
 import com.mixsmith.product.ProductService;
 import com.mixsmith.product.ProductType;
+import com.mixsmith.publicapi.ApiMetrics;
 import com.mixsmith.publicapi.DurClient;
 import com.mixsmith.publicapi.DurClient.EfficacyRow;
 import com.mixsmith.publicapi.PublicApiException;
@@ -53,6 +54,7 @@ public class CheckService {
 
     @Transactional
     public CheckResponse check(List<ItemRef> refs, Long memberId) {
+        ApiMetrics.checkRequested(); // 관리자 호출 현황의 '오늘 판정 요청'
         Set<String> unique = refs.stream().map(r -> r.type() + ":" + r.externalId()).collect(Collectors.toSet());
         if (unique.size() != refs.size()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "같은 품목이 두 번 담겼습니다.");

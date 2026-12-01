@@ -46,6 +46,18 @@ public class Product extends BaseEntity {
     @Column(name = "interaction_text", columnDefinition = "TEXT")
     private String interactionText;
 
+    /** 약만. 허가정보의 전문/일반 구분 ("일반의약품", "전문의약품"). 모르면 null */
+    @Column(length = 20)
+    private String category;
+
+    /** 약만. 허가정보의 제품 큰 이미지 주소. 없으면 null */
+    @Column(name = "image_url", length = 300)
+    private String imageUrl;
+
+    /** 약만. e약은요의 효능 문장. null = 아직 안 불렀음, "" = 불렀지만 문장 없음 */
+    @Column(name = "efficacy_text", columnDefinition = "TEXT")
+    private String efficacyText;
+
     @Column(name = "fetched_at", nullable = false)
     private LocalDateTime fetchedAt;
 
@@ -79,6 +91,18 @@ public class Product extends BaseEntity {
 
     public void updateInteractionText(String text) {
         this.interactionText = text == null ? "" : text;
+    }
+
+    public void updateEfficacyText(String text) {
+        this.efficacyText = text == null ? "" : text;
+    }
+
+    public void updateCategory(String category) {
+        this.category = category == null || category.isBlank() ? null : category.trim();
+    }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl == null || imageUrl.isBlank() || imageUrl.length() > 300 ? null : imageUrl.trim();
     }
 
     /**
