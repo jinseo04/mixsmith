@@ -103,6 +103,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .issue.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: #fdf6f5; }
 .issue.caution { border-color: color-mix(in srgb, var(--caution) 45%, var(--line)); background: #fffaf0; }
 
+/* ---- 회원가입 약관 동의: '전체 동의'와 각 항목 줄 높이를 44px로 같게 (체크박스 간격이 32/46/45px로 들쭉날쭉하던 것) ---- */
+.consents { padding: 4px 16px 4px; }
+.consents legend { margin-bottom: 4px; }
+.consents > .check-row, .consent-row { min-height: 44px; }
+.consent { padding: 0; }
+.consent .consent-text, .consent .field-msg { margin: 0 0 10px; }
+.consent-row .link { padding: 6px 4px; }
+.consent .field-msg { padding-left: 28px; } /* 오류 문구를 체크박스 옆 글자와 같은 선에서 시작 (체크박스 13px + 기본 여백 6px + 간격 8px) */
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }
