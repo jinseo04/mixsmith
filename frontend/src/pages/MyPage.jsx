@@ -11,7 +11,7 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/;
 const MENU = [
   { key: 'profile', label: '회원 정보 수정' },
   { key: 'password', label: '비밀번호 변경' },
-  { key: 'consent', label: '동의 관리 (건강정보)' },
+  { key: 'consent', label: '건강정보 관리' },
 ];
 
 /** 서버가 알려 준 칸별 오류(fieldErrors)를 { 칸: 문구 }로 */
@@ -195,9 +195,9 @@ function ConsentPanel({ summary, toast, onDeleted }) {
 
   return (
     <div className="form">
-      <h2>동의 관리</h2>
+      <h2>건강정보 관리</h2>
       <fieldset className="consents">
-        <legend>동의 관리</legend>
+        <legend>수집·이용 동의</legend>
         <label className="check-row">
           <input type="checkbox" checked={agreed} disabled={working} onChange={(e) => { setAgreed(e.target.checked); setConfirming(false); }} />
           건강정보(민감정보) 수집·이용
