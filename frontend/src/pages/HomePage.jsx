@@ -112,7 +112,7 @@ export default function HomePage() {
           {result && (
             <div className="preview-inline">
               <SignalLight cls={head.cls} horizontal />
-              <strong className="preview-level">{head.label}</strong>
+              <strong className={`preview-level ${head.cls}`}>{head.label}</strong>
               <span className="muted">위험 {sum.danger}건 · 주의 {sum.caution}건</span>
               {result.issues[0] && (
                 <span className="preview-issue">

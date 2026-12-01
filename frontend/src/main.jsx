@@ -7,6 +7,7 @@ import { BasketProvider } from './basket.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import './styles.css';
 import './wireframe.css';
+import './theme.css'; // 색·정돈 (맨 마지막에 불러와 위 두 파일을 덮는다)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -1,0 +1,125 @@
+/* ================================================================
+   색·정돈 (styles.css, wireframe.css 다음에 불러온다)
+   - 색은 여기 :root 변수만 바꾸면 화면 전체가 따라 바뀐다.
+   - 팔레트: 'linen-harbour' (따뜻한 아이보리 바탕 + 짙은 남청색 강조).
+     병원·약국 안내문처럼 차분하고 믿음 가는 톤을 고르고, 신호등 세 색(빨강·노랑·초록)과
+     겹치지 않게 강조색은 파랑 계열 한 가지만 쓴다.
+   ================================================================ */
+:root {
+  --bg: #f3f1ec;          /* 바탕: 따뜻한 아이보리 */
+  --surface: #ffffff;     /* 카드 */
+  --soft: #ece8e0;        /* 옅은 채움(선택된 줄, 안내 상자) */
+  --line: #e0dbd0;        /* 테두리·구분선 */
+  --ink: #1d2530;         /* 본문 글자 */
+  --muted: #5d6570;       /* 보조 글자 (바탕 위 대비 4.5:1 이상) */
+  --brand: #2c5877;       /* 강조: 남청색 (링크·주 버튼·선택 표시) */
+  --brand-strong: #224763;
+  --brand-soft: #e4edf3;
+  --dark: var(--brand);   /* wireframe.css의 '진한 버튼'은 강조색으로 */
+  --caution-ink: #8a5a00; /* 노랑 글자는 흰 바탕에서 읽히게 진하게 */
+  --shadow: 0 1px 2px rgba(29, 37, 48, .05), 0 1px 1px rgba(29, 37, 48, .03);
+  --ring: 0 0 0 3px rgba(44, 88, 119, .25);
+  background: var(--bg);
+  color: var(--ink);
+}
+body { background: var(--bg); }
+
+/* ---- 한글 줄바꿈: 단어 중간('알려드려|요')에서 끊지 않기. 띄어쓰기 없는 긴 제품명은 넘치지 않게 어디서든 끊음 ---- */
+body { word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, .page-title { text-wrap: balance; letter-spacing: -0.01em; }
+
+/* ---- 머리글 ---- */
+.header { background: var(--surface); border-bottom-color: var(--line); }
+.header nav a { color: var(--muted); transition: color .15s, border-color .15s; }
+.header nav a:hover { color: var(--ink); }
+.header nav a.active { color: var(--ink); border-bottom-color: var(--brand); }
+.logo-mark { border-color: var(--brand); background: var(--brand); color: #fff; }
+.avatar { background: var(--brand-soft); }
+.user .me:hover { color: var(--brand); }
+
+/* ---- 카드 ---- */
+.card { border-color: var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.card.gray, .banner { background: var(--soft); }
+.banner { border: 1px solid var(--line); }
+
+/* ---- 버튼: 모양은 그대로, 색과 손에 닿는 반응만 통일 ----
+   마우스를 올리면 살짝 진해지고(진한 버튼은 1px 위로), 누르면 살짝 눌림. 키보드 이동은 파란 테두리 */
+button, .btn, .pill, .chip { transition: background-color .15s, border-color .15s, color .15s, transform .12s, box-shadow .15s; }
+button:focus-visible, .btn:focus-visible, a:focus-visible, .pill:focus-visible { outline: none; box-shadow: var(--ring); }
+button:active:not(:disabled), .btn:active { transform: translateY(1px) scale(.98); }
+
+button.primary, button.primary.dark, .btn.dark, button.outline.current, .pill.active, .tab.active {
+  background: var(--brand); border-color: var(--brand); color: #fff;
+}
+button.primary:hover:not(:disabled), .btn.dark:hover { background: var(--brand-strong); border-color: var(--brand-strong); transform: translateY(-1px); }
+button.primary:disabled { background: #b9c3cb; border-color: #b9c3cb; opacity: 1; }
+button.outline, .btn { border-color: var(--ink); }
+button.outline:hover:not(:disabled):not(.current), .btn:not(.dark):hover { background: var(--soft); }
+.pill { border-color: var(--line); color: var(--ink); }
+.pill:hover:not(.active) { border-color: var(--brand); color: var(--brand); }
+button.link { color: var(--brand); }
+button.link:hover { text-decoration: underline; }
+button.danger-btn:hover:not(:disabled) { background: #b8271e; border-color: #b8271e; }
+
+/* ---- 입력칸 ---- */
+input, select { border-color: var(--line); background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+input:hover:not(:disabled), select:hover:not(:disabled) { border-color: #c9c2b4; }
+input:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+
+/* ---- 작은 표시들 ---- */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+.tag { background: var(--brand-soft); color: var(--brand-strong); }
+.badge, .tag, .lvl { white-space: nowrap; flex-shrink: 0; } /* 좁은 칸에서 '주/의'처럼 세로로 쪼개지지 않게 */
+.tab-line.active { color: var(--ink); border-bottom-color: var(--brand); }
+.banner-check { border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tag.gray { background: var(--soft); color: var(--muted); }
+.chip { border-color: var(--line); }
+.chip:hover { background: var(--soft); }
+.dropdown-item:hover, .result-list li.active, .menu-item.active { background: var(--brand-soft); }
+.lvl.caution, .status-pill.지연 { color: var(--caution-ink); }
+.badge.caution { color: #3a2a00; }
+.basket-box { border-color: #c9c2b4; background: #faf9f6; }
+.note, .legend { border-color: #c9c2b4; }
+.admin-bar { background: var(--ink); }
+
+/* ---- 판정 결과: 종합 판정 카드 테두리·바탕을 등급 색으로 (한눈에 위험/주의/안전 구분) ---- */
+.verdict { border-width: 2px; box-shadow: var(--shadow); }
+.verdict.danger { border-color: var(--danger); background: #fdf3f2; }
+.verdict.caution { border-color: var(--caution); background: #fff9ea; }
+.verdict.safe { border-color: var(--safe); background: #f1faf5; }
+.verdict.unknown { border-color: var(--unknown); background: var(--soft); }
+.preview-level.danger { color: var(--danger); }
+.preview-level.caution { color: var(--caution-ink); }
+.preview-level.safe { color: var(--safe); }
+.issue { background: var(--surface); border: 1px solid var(--line); border-left-width: 4px; box-shadow: var(--shadow); }
+.issue.danger { border-color: var(--line); border-left-color: var(--danger); }
+.issue.caution { border-color: var(--line); border-left-color: var(--caution); }
+
+/* ---- 휴대폰 너비 ---- */
+@media (max-width: 640px) {
+  .main { padding: 0 16px; margin-top: 16px; }
+  /* 머리글: 1줄째 로고·로그인, 2줄째 메뉴 (가운데 메뉴가 끼어 두 줄로 흩어지던 것 정리) */
+  .header { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 10px 16px 0; }
+  .header nav { grid-column: 1 / -1; order: 3; justify-content: flex-start; gap: 16px; overflow-x: auto; }
+  .header nav a { padding: 8px 2px 10px; white-space: nowrap; }
+  .header .user { gap: 8px; flex-wrap: nowrap; }
+  .header .user .btn { padding: 6px 12px; }
+  .header.simple { padding-bottom: 10px; }
+  h1 { font-size: 24px; }
+  .card { padding: 16px; }
+  /* 즉시 결과 미리보기: 제목 위, 신호등·안내 아래로 (좁은 칸에 세로로 찌그러지던 것 정리) */
+  .preview-row { flex-direction: column; align-items: flex-start; padding: 16px; }
+  .preview-inline { width: 100%; }
+  .banner { padding: 16px; }
+  .banner .btn, .banner button { width: 100%; text-align: center; }
+  /* 판정 기록 한 줄: 이름은 위, 날짜·삭제는 아래 줄로 */
+  .list li:has(.history-actions) { flex-wrap: wrap; row-gap: 6px; }
+  .list li .history-name { flex: 1 1 100%; }
+  .history-actions { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, .btn, .pill, .chip, input, select { transition: none; }
+  button:active:not(:disabled), .btn:active,
+  button.primary:hover:not(:disabled), .btn.dark:hover { transform: none; }
+}
