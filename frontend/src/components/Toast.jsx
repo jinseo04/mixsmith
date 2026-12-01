@@ -10,6 +10,7 @@ const ToastContext = createContext(null);
 const DURATION = 2500;           // 보통 2.5초 뒤 사라짐
 const DURATION_WITH_ACTION = 4000; // 되돌리기 버튼이 있으면 누를 시간을 더 준다
 const MAX_TOASTS = 3;
+const LEAVE_MS = 150; // 사라지는 효과 길이 (theme.css의 toast-out과 같게)
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -41,23 +42,33 @@ export function ToastProvider({ children }) {
 
 /** onClose(id)는 Provider의 같은 함수라 바뀌지 않는다 → 다른 토스트가 떠도 이 토스트의 타이머는 다시 시작되지 않음 */
 function ToastItem({ toast, onClose }) {
+  // 바로 지우지 않고 사라지는 효과(.leaving)를 보여 준 뒤 목록에서 뺀다
+  const [leaving, setLeaving] = useState(false);
+  const dismiss = useCallback(() => setLeaving(true), []);
+
   useEffect(() => {
-    const timer = setTimeout(() => onClose(toast.id), toast.action ? DURATION_WITH_ACTION : DURATION);
+    const timer = setTimeout(dismiss, toast.action ? DURATION_WITH_ACTION : DURATION);
     return () => clearTimeout(timer);
-  }, [toast.id, toast.action, onClose]);
+  }, [toast.action, dismiss]);
+
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(() => onClose(toast.id), LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving, toast.id, onClose]);
 
   const icon = { success: '✓', info: 'ℹ', error: '!' }[toast.type];
   return (
     // 스크린리더가 읽어 주도록: 오류는 바로(alert), 나머지는 하던 말을 끝낸 뒤(status)
-    <div className={`toast ${toast.type}`} role={toast.type === 'error' ? 'alert' : 'status'}>
+    <div className={`toast ${toast.type}${leaving ? ' leaving' : ''}`} role={toast.type === 'error' ? 'alert' : 'status'}>
       <span className="toast-icon" aria-hidden="true">{icon}</span>
       <span className="toast-text">{toast.text}</span>
       {toast.action && (
-        <button type="button" className="toast-action" onClick={() => { toast.action.onClick(); onClose(toast.id); }}>
+        <button type="button" className="toast-action" onClick={() => { toast.action.onClick(); dismiss(); }} disabled={leaving}>
           {toast.action.label}
         </button>
       )}
-      <button type="button" className="toast-close" aria-label="알림 닫기" onClick={() => onClose(toast.id)}>✕</button>
+      <button type="button" className="toast-close" aria-label="알림 닫기" onClick={dismiss}>✕</button>
     </div>
   );
 }
