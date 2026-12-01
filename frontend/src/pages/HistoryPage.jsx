@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { formatDateTime, levelOf } from '../labels.js';
 
-/** 지우기 전 확인 문구 (목록·상세 화면 공통) */
-export const confirmDeleteHistory = (names) =>
-  window.confirm(`'${names}' 판정 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`);
+/** 삭제 확인 모달 문구 (목록·상세 화면 공통) */
+export const deleteDialogText = (names) => ({
+  title: '판정 기록을 삭제할까요?',
+  message: `'${names}' 기록이 삭제되고, 되돌릴 수 없어요.`,
+  confirmLabel: '삭제',
+});
 
 export default function HistoryPage() {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [deletingId, setDeletingId] = useState(null);
+  const [target, setTarget] = useState(null); // 삭제 확인 모달에 띄운 기록
+  const [deleting, setDeleting] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
@@ -22,17 +27,18 @@ export default function HistoryPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const remove = async (h) => {
-    if (!confirmDeleteHistory(h.productNames)) return;
-    setDeletingId(h.id); // 지우는 동안 같은 버튼을 또 누르지 못하게
+  const remove = async () => {
+    const h = target;
+    setDeleting(true); // 지우는 동안 모달 버튼을 막아 두 번 눌리지 않게
     try {
       await api.delete(`/checks/${h.id}`);
       setList((prev) => prev.filter((x) => x.id !== h.id));
       toast.success('판정 기록을 삭제했어요.');
+      setTarget(null);
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
-      setDeletingId(null);
+      setDeleting(false);
     }
   };
 
@@ -53,15 +59,17 @@ export default function HistoryPage() {
               </Link>
               <span className="actions">
                 <span className="muted small nowrap">{formatDateTime(h.createdAt)}</span>
-                <button type="button" className="link danger small" disabled={deletingId === h.id}
-                        onClick={() => remove(h)} aria-label={`${h.productNames} 기록 삭제`}>
-                  {deletingId === h.id ? '삭제 중…' : '삭제'}
+                <button type="button" className="link danger small"
+                        onClick={() => setTarget(h)} aria-label={`${h.productNames} 기록 삭제`}>
+                  삭제
                 </button>
               </span>
             </li>
           );
         })}
       </ul>
+      <ConfirmDialog open={!!target} {...(target ? deleteDialogText(target.productNames) : {})}
+                     busy={deleting} onConfirm={remove} onCancel={() => setTarget(null)} />
     </section>
   );
 }

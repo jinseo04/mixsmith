@@ -29,6 +29,7 @@
 | SH0315 | `docs/readme-update` | README 최신화: API 수·테스트·실행 확인 상태, Mac 명령, CI 자동 머지 설명, 시연 순서(병용금기·검색창 추가, 옛 문구 수정), 프론트 코드 구조, 발표 질문 대비 8개 추가, '확인한 것 / 아직 검증하지 않은 것' 재정리 | 아직 검증 안 함: 영양제 판정, Windows, 좁은 화면 |
 | SH0315 | `feature/health-data-manage` | 마이페이지 '동의 관리 (건강정보)' 메뉴와 제목을 '건강정보 관리'로 변경, 안쪽 묶음 제목은 '수집·이용 동의'(제목과 겹치지 않게) (`MyPage.jsx`) | `npm run build` 통과. 화면은 로그인 필요라 직접 확인 못 함 |
 | SH0315 | `feature/health-data-manage` | 판정 기록 개별 삭제: `DELETE /api/checks/{id}`(본인 기록만, 남의 기록 403·없는 기록 404, 성공 204, `CheckHistoryService.delete`). 기록 목록 각 줄과 상세 화면에 '삭제' 버튼(확인 창 → 토스트, 상세에서 지우면 목록으로 이동). 단위 테스트 3개(`CheckHistoryDeleteTest`) | `./gradlew test`(39개, 1개 건너뜀)·`npm run build` 통과. 실제 서버로 403·404·401·204 확인, 화면에서 목록 삭제·상세 삭제 확인(임시 계정은 확인 후 삭제). 전체 삭제는 넣지 않음(마이페이지 '건강정보 관리'의 철회가 내 목록까지 같이 지움). 확인 못 함: Windows |
+| SH0315 | `feature/health-data-manage` | 판정 기록 삭제 확인을 브라우저 기본 확인 창(`window.confirm`) 대신 화면 안 모달로 변경: 공통 `components/ConfirmDialog.jsx`(라이브러리 없이 브라우저 기본 `<dialog>`·`showModal()`, 뒤 화면 막힘·어두운 배경). 닫기는 취소·Esc·바깥 클릭, 처음 커서는 '취소'(실수 삭제 방지), 지우는 중엔 버튼 막고 '삭제 중…'. 스타일은 `styles.css`의 `.confirm-dialog` | `npm run build` 통과. 화면에서 목록·상세 모두 모달 열기·Esc 취소·바깥 클릭 취소·삭제 확인(임시 계정은 확인 후 삭제). 관리자 화면 삭제는 아직 `window.confirm` 그대로. 확인 못 함: Windows, 휴대폰 너비 |
 
 ## 아이디어 · 할 일
 

@@ -141,3 +141,15 @@ details { margin-top: 12px; font-size: 14px; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* 확인 모달 (components/ConfirmDialog.jsx, 브라우저 기본 <dialog>) */
+.confirm-dialog { width: min(400px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .2); color: var(--ink); }
+.confirm-dialog::backdrop { background: rgba(17, 24, 39, .45); }
+.confirm-dialog[open] { animation: dialog-in .16s ease-out; }
+.confirm-dialog-body { padding: 20px; }
+.confirm-dialog-body h3 { margin: 0 0 8px; font-size: 17px; }
+.confirm-dialog-body p { margin: 0; font-size: 14px; color: var(--muted); white-space: pre-line; word-break: keep-all; }
+.confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .confirm-dialog[open] { animation: none; } }

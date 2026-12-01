@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ResultView from '../components/ResultView.jsx';
 import { useToast } from '../components/Toast.jsx';
-import { confirmDeleteHistory } from './HistoryPage.jsx';
+import { deleteDialogText } from './HistoryPage.jsx';
 import { TYPE_LABEL, byTypeOrder, formatDateTime } from '../labels.js';
 
 export default function HistoryDetailPage() {
@@ -11,6 +12,7 @@ export default function HistoryDetailPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [asking, setAsking] = useState(false); // 삭제 확인 모달
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
   const toast = useToast();
@@ -24,7 +26,6 @@ export default function HistoryDetailPage() {
   }, [id]);
 
   const remove = async () => {
-    if (!confirmDeleteHistory(result.productNames)) return;
     setDeleting(true);
     try {
       await api.delete(`/checks/${id}`);
@@ -56,10 +57,10 @@ export default function HistoryDetailPage() {
       {error && <p className="error">{error}</p>}
       <ResultView result={result} showSaved={false} />
       {result && !error && (
-        <p><button type="button" className="link danger" disabled={deleting} onClick={remove}>
-          {deleting ? '삭제 중…' : '이 기록 삭제'}
-        </button></p>
+        <p><button type="button" className="link danger" onClick={() => setAsking(true)}>이 기록 삭제</button></p>
       )}
+      <ConfirmDialog open={asking} {...(result ? deleteDialogText(result.productNames) : {})}
+                     busy={deleting} onConfirm={remove} onCancel={() => setAsking(false)} />
     </section>
   );
 }
