@@ -1,5 +1,6 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
+import { useBasket } from './basket.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import HistoryDetailPage from './pages/HistoryDetailPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
@@ -32,11 +33,23 @@ function RequireAdmin({ children }) {
   return children;
 }
 
+/** 로고: 두 색이 반씩 섞인 캡슐 = '섞어 먹어도 되는지' */
 function Logo() {
   return (
     <Link to="/" className="logo">
-      <span className="logo-mark" aria-hidden="true">MS</span>
+      <span className="capsule" aria-hidden="true"><i /><i /></span>
       믹스미스
+    </Link>
+  );
+}
+
+/** 헤더의 '담은 품목 N': 어느 화면에서든 담은 개수를 보고 조합 확인으로 돌아갈 수 있게 */
+function BasketBadge() {
+  const { items } = useBasket();
+  return (
+    <Link to="/" className="basket-badge" aria-label={`담은 품목 ${items.length}개, 조합 확인으로 가기`}>
+      <span className="basket-label">담은 품목</span>
+      <span className={items.length ? 'basket-n' : 'basket-n zero'}>{items.length}</span>
     </Link>
   );
 }
@@ -83,6 +96,7 @@ export default function App() {
             {member && <NavLink to="/my">내 복용 목록</NavLink>}
           </nav>
           <div className="user">
+            <BasketBadge />
             {member ? (
               <>
                 {member.role === 'ADMIN' && <Link to="/admin">관리자</Link>}

@@ -112,6 +112,80 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .consent-row .link { padding: 6px 4px; }
 .consent .field-msg { padding-left: 28px; } /* 오류 문구를 체크박스 옆 글자와 같은 선에서 시작 (체크박스 13px + 기본 여백 6px + 간격 8px) */
 
+/* ---- 헤더 (A안): 캡슐 로고 + 왼쪽 버튼형 메뉴 + 담은 품목 ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.header { min-height: 60px; padding-top: 0; padding-bottom: 0; gap: 20px; }
+.logo { gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.capsule { display: inline-flex; width: 34px; height: 16px; border-radius: 999px; overflow: hidden; transform: rotate(-30deg);
+  box-shadow: 0 1px 2px rgba(29, 37, 48, .2); flex-shrink: 0; }
+.capsule i { flex: 1; display: block; }
+.capsule i:first-child { background: var(--brand); }
+.capsule i:last-child { background: var(--soft); box-shadow: inset 1px 0 0 rgba(29, 37, 48, .12); }
+.header nav { flex: 1; justify-content: flex-start; gap: 4px; }
+.header nav a { padding: 7px 12px; border: 0; border-radius: 8px; color: var(--muted); font-weight: 500; }
+.header nav a:hover { color: var(--ink); background: var(--bg); }
+.header nav a.active { color: var(--ink); background: var(--soft); font-weight: 700; }
+.basket-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink) !important; font-size: 13px; white-space: nowrap; transition: border-color var(--dur-fast) ease; }
+.basket-badge:hover { border-color: var(--brand); }
+.basket-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.basket-n.zero { background: var(--line); color: var(--muted); }
+.header.simple .logo { font-size: 19px; }
+
+/* ---- 메인 (3안): 한 문장 질문 ---- */
+.ask-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 920px; margin: 8px auto 0; }
+.ask { display: grid; gap: 20px; padding: 28px 28px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.sentence { margin: 0; font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; line-height: 1.85; letter-spacing: -0.02em; color: var(--ink); text-wrap: pretty; }
+.sentence .word { white-space: nowrap; }
+/* 좁은 화면: 긴 제품명 칩은 칩 안에서 줄바꿈해 화면 밖으로 밀어내지 않게 */
+.sentence .word:has(.slot.filled) { white-space: normal; }
+.ask, .answer { min-width: 0; }
+.slot { display: inline-flex; align-items: center; gap: 8px; vertical-align: baseline; margin: 0 2px; padding: 0 12px; border-radius: 12px;
+  font: inherit; font-size: .86em; line-height: 1.55; letter-spacing: -0.02em; white-space: nowrap; max-width: 100%; }
+.slot.filled { white-space: normal; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand-strong); border: 1.5px solid color-mix(in srgb, var(--brand) 30%, transparent); padding-right: 6px; }
+.slot-type { font-size: .5em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--brand); letter-spacing: 0; }
+.slot-x { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--brand); font-size: 13px; font-weight: 700; }
+.slot-x:hover { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+button.slot.empty, button.slot.more { border: 1.5px dashed #b9b2a4; background: var(--bg); color: var(--muted); font-weight: 500; cursor: pointer; }
+button.slot.empty:hover, button.slot.more:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+button.slot.small { font-size: .62em; padding: 2px 12px; }
+button.slot.more { border-style: solid; font-size: .7em; }
+.josa { margin-left: -2px; }
+.sentence .tail { white-space: nowrap; } /* "같이 먹어도 될까요?"는 중간에서 끊지 않음 */
+
+.find { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.find-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.find-label { font-size: 14px; font-weight: 700; }
+.find .pills { margin: 0; }
+.find .dropdown { margin-top: 8px; }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quick .chip { padding: 3px 12px; font-size: 13px; }
+.ask-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.ask-foot .muted { max-width: 52ch; }
+.ask-foot button.primary { min-width: 140px; padding-top: 11px; padding-bottom: 11px; font-size: 15px; }
+
+.answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; padding: 22px 26px; border-radius: 18px;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.answer.idle { border-style: dashed; border-width: 1.5px; border-color: #c9c2b4; background: transparent; box-shadow: none; }
+.answer.danger { border-color: var(--danger); background: #fdf3f2; }
+.answer.caution { border-color: var(--caution); background: #fff9ea; }
+.answer.safe { border-color: var(--safe); background: #f1faf5; }
+.answer.unknown { border-color: var(--unknown); background: var(--soft); }
+.answer:not(.idle) { animation: rise-in var(--dur-slow) var(--ease-out) both; }
+.answer .signal { margin-top: 4px; }
+.answer .signal.danger .lamp.red, .answer .signal.caution .lamp.yellow, .answer .signal.safe .lamp.green { animation-delay: 60ms; }
+.answer-text { display: grid; gap: 6px; min-width: 0; }
+.answer-title { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35; letter-spacing: -0.02em; font-weight: 800; text-wrap: balance; }
+.answer.idle .answer-title { font-size: 18px; font-weight: 600; }
+.answer.danger .answer-title { color: #8f1d15; }
+.answer.caution .answer-title { color: var(--caution-ink); }
+.answer.safe .answer-title { color: #156b3e; }
+.answer-text p { margin: 0; }
+.answer-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 6px !important; }
+.answer-foot a { font-weight: 700; }
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }
@@ -129,6 +203,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
   .preview-inline { width: 100%; }
   .banner { padding: 16px; }
   .banner .btn, .banner button { width: 100%; text-align: center; }
+  .header nav a { padding: 6px 10px; }
+  .basket-badge .basket-label { display: none; }
+  .basket-badge { padding: 4px; }
+  .ask { padding: 20px 16px 16px; gap: 16px; }
+  .sentence { line-height: 1.95; }
+  .answer { padding: 18px 16px; gap: 14px; }
+  .ask-foot button.primary { width: 100%; }
   /* 판정 기록 한 줄: 이름은 위, 날짜·삭제는 아래 줄로 */
   .list li:has(.history-actions) { flex-wrap: wrap; row-gap: 6px; }
   .list li .history-name { flex: 1 1 100%; }

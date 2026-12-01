@@ -94,3 +94,58 @@ export function queryToItems(query) {
     return { type: s.slice(0, i), externalId: s.slice(i + 1) };
   }).filter((x) => TYPE_LABEL[x.type] && x.externalId);
 }
+
+/* ---- 메인 '한 문장 질문'용 ---- */
+
+/** 문장에 넣을 짧은 이름: 끝의 괄호 속 성분명을 뗀다. "타이레놀정500밀리그람(아세트아미노펜)" → "타이레놀정500밀리그람" */
+export function sentenceName(name = '') {
+  const short = name.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  return short || name;
+}
+
+/** 마지막 글자에 받침이 있는지 (한글이 아니면 숫자·영문 읽기로 대강 판단) */
+function hasBatchim(word) {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
+  if (/[0136780lmnLMN]/.test(ch)) return true; // 영, 일, 삼, 육, 칠, 팔, 공 / 엘, 엠, 엔
+  return false;
+}
+
+/** '이랑/랑': 타이레놀 → 타이레놀이랑, 우유 → 우유랑 */
+export const withRang = (word) => `${word}${hasBatchim(word) ? '이랑' : '랑'}`;
+
+/** '과/와': 술 → 술과, 우유 → 우유와 */
+export const withGwa = (word) => `${word}${hasBatchim(word) ? '과' : '와'}`;
+
+/** 문제 하나의 품목 쌍을 "A와 B"로 */
+export function pairText(products = []) {
+  const names = products.map(sentenceName);
+  if (names.length < 2) return names[0] || '';
+  return `${names.slice(0, -1).map(withGwa).join(', ')} ${names[names.length - 1]}`;
+}
+
+/**
+ * 판정 결과를 '예/아니요 + 이유' 문장으로.
+ * 의료 안내라 단정은 위험(병용금기 등)일 때만 하고, 나머지는 확인한 범위를 밝힌다.
+ * complete=false 이고 문제가 없으면 '안전'이 아니라 '일부 확인 불가' (팀 규칙)
+ */
+export function answerOf(result) {
+  const head = levelOf(result.overallLevel, result.complete, (result.issues || []).length);
+  const issues = result.issues || [];
+  const first = issues.find((i) => i.level === result.overallLevel) || issues[0];
+  const pair = first ? pairText(first.products) : '';
+  const more = issues.length > 1 ? `이 밖에 ${issues.length - 1}건이 더 있어요.` : '';
+  // 결과 화면용 안내('아래 근거 문장을…')는 메인의 답 문장에는 맞지 않아 뗀다
+  const reason = (first?.description || '').replace(/\s*\(참고:[^)]*\)/g, '').trim();
+  switch (head.cls) {
+    case 'danger':
+      return { head, title: `아니요, ${pair}${hasBatchim(pair) ? '은' : '는'} 함께 드시면 안 돼요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
+    case 'caution':
+      return { head, title: `조심해서 드세요. ${pair}에 주의할 점이 있어요.`, body: [reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason, more].filter(Boolean).join(' ') };
+    case 'safe':
+      return { head, title: '네, 확인한 범위에서는 문제가 없어요.', body: '공공데이터와 등록된 규칙으로 확인했을 때 함께 먹으면 안 되는 조합을 찾지 못했어요.' };
+    default:
+      return { head, title: '일부는 확인하지 못했어요.', body: '공공 API 일부가 응답하지 않아서 전부 확인하지 못했어요. 찾은 문제는 없지만 안전하다고 할 수는 없어요. 잠시 뒤 다시 확인해 주세요.' };
+  }
+}
