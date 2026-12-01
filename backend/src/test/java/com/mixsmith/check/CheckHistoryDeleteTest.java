@@ -10,7 +10,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.times;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -57,5 +60,16 @@ class CheckHistoryDeleteTest {
                 .isInstanceOf(ApiException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.NOT_FOUND);
         verify(repository, never()).delete(any());
+    }
+
+    @Test
+    void 전체_삭제는_로그인한_본인_기록만_지우고_개수를_돌려준다() {
+        when(repository.countByMemberId(1L)).thenReturn(3L);
+
+        long deleted = service.deleteAll(1L);
+
+        assertThat(deleted).isEqualTo(3L);
+        verify(repository, times(1)).deleteByMemberId(1L);
+        verify(repository, times(1)).deleteByMemberId(anyLong()); // 다른 회원 번호로는 부르지 않음
     }
 }

@@ -56,6 +56,17 @@ public class UserItemService {
         return UserItemResponse.from(item);
     }
 
+    /**
+     * 내 복용 목록 비우기. 지운 개수를 돌려준다.
+     * 대상은 로그인 토큰의 회원 번호로만 정하므로 남의 목록은 지울 수 없다. 판정 기록은 그대로 둔다
+     */
+    @Transactional
+    public long deleteAll(Long memberId) {
+        long count = userItemRepository.countByMemberId(memberId);
+        userItemRepository.deleteByMemberId(memberId);
+        return count;
+    }
+
     @Transactional
     public void delete(Long memberId, Long itemId) {
         UserItem item = userItemRepository.findById(itemId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));

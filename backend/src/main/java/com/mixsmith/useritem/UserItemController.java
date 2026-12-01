@@ -46,6 +46,12 @@ public class UserItemController {
         return service.update(memberId, id, req);
     }
 
+    /** 내 복용 목록 비우기 (로그인한 본인 것만). 지운 개수를 돌려준다 */
+    @DeleteMapping
+    public java.util.Map<String, Long> deleteAll(@AuthenticationPrincipal Long memberId) {
+        return java.util.Map.of("deleted", service.deleteAll(memberId));
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Long memberId, @PathVariable Long id) {

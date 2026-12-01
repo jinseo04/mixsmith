@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ProductSearch from '../components/ProductSearch.jsx';
 import SignalLight from '../components/SignalLight.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -28,6 +29,8 @@ export default function MyItemsPage() {
   const [check, setCheck] = useState(null);          // 마지막 점검 결과
   const [checkedAt, setCheckedAt] = useState(null);
   const [checking, setChecking] = useState(false);   // 판정 중에는 버튼을 막아 기록이 중복 저장되지 않게
+  const [askClear, setAskClear] = useState(false);   // 목록 비우기 확인 모달
+  const [clearing, setClearing] = useState(false);
   const [history, setHistory] = useState([]);
 
   const loadItems = () => api.get('/me/items')
@@ -106,14 +109,38 @@ export default function MyItemsPage() {
   const shown = items.filter((it) => tab === 'ALL' || it.product.type === tab);
   const head = check ? levelOf(check.overallLevel, check.complete, check.issues.length) : null;
 
+  const clearAll = async () => {
+    setClearing(true);
+    try {
+      const res = await api.delete('/me/items');
+      setItems([]);
+      setCheck(null); // 목록이 비었으니 지난 점검 결과는 더 이상 맞지 않음
+      setCheckedAt(null);
+      setAskClear(false);
+      toast.success(`복용 목록 ${res.data.deleted}개를 모두 비웠어요.`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <div className="my-page">
       <div className="title-row">
         <h1 className="page-title">내 복용 목록</h1>
-        <button type="button" className="primary dark inline" onClick={() => setShowAdd(!showAdd)}>
-          {showAdd ? '닫기' : '+ 품목 추가'}
-        </button>
+        <div className="actions-row">
+          {items.length > 0 && (
+            <button type="button" className="danger-outline" disabled={checking} onClick={() => setAskClear(true)}>목록 비우기</button>
+          )}
+          <button type="button" className="primary dark inline" onClick={() => setShowAdd(!showAdd)}>
+            {showAdd ? '닫기' : '+ 품목 추가'}
+          </button>
+        </div>
       </div>
+      <ConfirmDialog open={askClear} title="복용 목록을 모두 비울까요?"
+                     message={`복용 목록 ${items.length}개가 모두 삭제되고, 되돌릴 수 없어요. 판정 기록은 그대로 남아요.`}
+                     confirmLabel="모두 비우기" busy={clearing} onConfirm={clearAll} onCancel={() => setAskClear(false)} />
 
       <section className={`banner-check ${head ? head.cls : 'unknown'}`}>
         <SignalLight cls={head ? head.cls : 'unknown'} horizontal />
