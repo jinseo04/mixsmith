@@ -191,7 +191,7 @@ export default function SearchPage() {
       <div className="split">
         <section className="card">
           <div className="muted small">
-            {loading ? '검색 중… (공공 API 조회)' : results === null ? '검색어를 2글자 이상 입력해 주세요.' : `검색 결과 ${total}건`}
+            {loading ? '검색 중…' : results === null ? '검색어를 2글자 이상 입력해 주세요.' : `검색 결과 ${total}건`}
           </div>
           {error && <p className="error">{error}</p>}
           {results && results.length === 0 && !error && (
@@ -255,7 +255,7 @@ export default function SearchPage() {
         </section>
 
         <aside className="card detail">
-          {!selected && <p className="muted">목록에서 품목을 누르면 효능, 성분, 주의 문구가 여기에 보여요.</p>}
+          {!selected && <p className="muted detail-empty">목록에서 품목을 누르면 효능, 성분, 주의 문구가 여기에 보여요.</p>}
           {selected && (
             <>
               <h2>품목 상세 — {selected.name}</h2>

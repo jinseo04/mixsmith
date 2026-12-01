@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { BASKET_MAX, useBasket } from '../basket.jsx';
 import SearchAutocomplete from '../components/SearchAutocomplete.jsx';
 import SignalLight from '../components/SignalLight.jsx';
-import { ISSUE_LABEL, TYPE_LABEL, itemsToQuery, levelOf, summarize } from '../labels.js';
+import { TYPE_LABEL, answerOf, byTypeOrder, itemsToQuery, sentenceName, withRang } from '../labels.js';
 import { TYPE_FILTERS } from '../searchApi.js';
 
-const PLACEHOLDER = { ALL: '예: 감기약, 비타민D, 에너지드링크', DRUG: '예: 타이레놀', SUPPLEMENT: '예: 종합비타민', FOOD: '예: 맥주' };
+const PLACEHOLDER = { ALL: '약·영양제·음식 이름을 입력하세요 (예: 타이레놀)', DRUG: '예: 타이레놀', SUPPLEMENT: '예: 종합비타민', FOOD: '예: 맥주' };
+const SHOW_IN_SENTENCE = 4; // 문장에 이름을 다 넣으면 길어져서, 넘으면 '외 N개'로 접는다
 
-/** 화면 01 메인: 품목을 담고 바로 판정한다. 비회원도 가능 (회원이면 기록이 저장된다) */
+/**
+ * 화면 01 메인: "A랑 B 같이 먹어도 될까요?" 한 문장을 채우면 답이 문장으로 온다.
+ * 문장의 빈칸을 누르면 아래 찾기 칸으로 커서가 가고, 고른 품목이 문장에 들어간다.
+ * 비회원도 가능 (회원이면 판정 기록이 저장된다)
+ */
 export default function HomePage() {
   const { member } = useAuth();
   const basket = useBasket();
@@ -19,15 +24,19 @@ export default function HomePage() {
   const [result, setResult] = useState(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
-  const [keywords, setKeywords] = useState([]); // 음식 빠른 선택용 키워드
+  const [keywords, setKeywords] = useState([]); // 자주 담는 음식(관리자가 등록한 키워드)
+  const [expanded, setExpanded] = useState(false);
+  const findRef = useRef(null);
 
   useEffect(() => {
     api.get('/food-keywords').then((res) => setKeywords(res.data)).catch(() => setKeywords([]));
   }, []);
 
-  // 담은 품목이 바뀌면 지난 결과는 더 이상 맞지 않으므로 미리보기를 비운다
+  // 담은 품목이 바뀌면 지난 답은 더 이상 맞지 않으므로 비운다
   const basketKey = itemsToQuery(basket.items);
   useEffect(() => { setResult(null); setError(''); }, [basketKey]);
+
+  const focusFind = () => findRef.current?.querySelector('input')?.focus();
 
   const check = async () => {
     if (checking) return;
@@ -46,34 +55,65 @@ export default function HomePage() {
     }
   };
 
-  const head = result ? levelOf(result.overallLevel, result.complete, result.issues.length) : null;
-  const sum = result ? summarize(result) : null;
+  const items = byTypeOrder(basket.items); // 문장은 약 → 영양제 → 음식 순서로 읽히게
+  const shown = expanded || items.length <= SHOW_IN_SENTENCE ? items : items.slice(0, SHOW_IN_SENTENCE - 1);
+  const hidden = items.length - shown.length;
+  const answer = result ? answerOf(result) : null;
 
   return (
-    <div className="home">
-      <section className="hero">
-        <h1>같이 먹기 전에, 섞어도 되는지 확인하세요</h1>
-        <p className="muted">약 · 영양제 · 음식을 2~3개 입력하면 상극 조합을 신호등으로 바로 알려드려요.</p>
-      </section>
+    <div className="home ask-home">
+      <h1 className="sr-only">조합 확인</h1>
 
-      <div className="home-stack">
-        <section className="card">
-          <h2>조합 바로 확인</h2>
-          <div className="pills" role="group" aria-label="품목 종류">
-            {TYPE_FILTERS.map((t) => (
-              <button key={t.value} type="button" className={t.value === type ? 'pill active' : 'pill'}
-                      aria-pressed={t.value === type} onClick={() => setType(t.value)}>
-                {t.label}
-              </button>
-            ))}
+      <section className="ask" aria-label="같이 먹어도 되는지 묻기">
+        <p className="sentence">
+          {items.length === 0 && (
+            <>
+              <SlotButton onClick={focusFind}>첫 번째 품목</SlotButton>이랑{' '}
+              <SlotButton onClick={focusFind}>두 번째 품목</SlotButton>{' '}
+            </>
+          )}
+          {shown.map((p, i) => {
+            const name = sentenceName(p.name);
+            const isFirst = i === 0;
+            const isLastShown = i === shown.length - 1;
+            return (
+              <span key={p.type + p.externalId} className="word">
+                <span className={`slot filled ${p.type.toLowerCase()}`} title={p.name}>
+                  <span className="slot-type">{TYPE_LABEL[p.type]}</span>
+                  {name}
+                  <button type="button" className="slot-x" aria-label={`${p.name} 빼기`} onClick={() => basket.remove(p)}>✕</button>
+                </span>
+                {/* 첫 품목 뒤에만 '이랑/랑', 그 뒤로는 쉼표 */}
+                {isFirst && items.length > 1 && <span className="josa">{withRang(name).slice(name.length)}</span>}
+                {!isFirst && !isLastShown && ','}
+                {' '}
+              </span>
+            );
+          })}
+          {hidden > 0 && (
+            <button type="button" className="slot more" onClick={() => setExpanded(true)}>외 {hidden}개</button>
+          )}
+          {items.length === 1 && <><SlotButton onClick={focusFind}>두 번째 품목</SlotButton>{' '}</>}
+          {items.length >= 2 && items.length < BASKET_MAX && <><SlotButton small onClick={focusFind}>+ 하나 더</SlotButton>{' '}</>}
+          <span className="tail">같이 먹어도 될까요?</span>
+        </p>
+
+        <div className="find" ref={findRef}>
+          <div className="find-head">
+            <span className="find-label" id="find-label">품목 찾기</span>
+            <div className="pills" role="group" aria-label="품목 종류">
+              {TYPE_FILTERS.map((t) => (
+                <button key={t.value} type="button" className={t.value === type ? 'pill active' : 'pill'}
+                        aria-pressed={t.value === type} onClick={() => setType(t.value)}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
-
-          <label className="label" htmlFor="home-search">품목 이름</label>
-          <SearchAutocomplete type={type} placeholder={PLACEHOLDER[type]} onPick={basket.add}
-                              hint="입력하면 공공 API 검색 결과가 이 자리에 목록으로 떠요." />
-          {type === 'FOOD' && keywords.length > 0 && (
-            <div className="chips">
-              <span className="muted small">빠른 선택 (누르면 담겨요):</span>
+          <SearchAutocomplete type={type} placeholder={PLACEHOLDER[type]} onPick={basket.add} />
+          {type === 'FOOD' && keywords.length > 0 && ( /* 자주 담는 음식은 '음식'을 골랐을 때만 */
+            <div className="quick">
+              <span className="muted small">자주 담는 음식</span>
               {keywords.map((k) => (
                 <button type="button" key={k.id} className="chip"
                         onClick={() => basket.add({ type: 'FOOD', externalId: `kw:${k.id}`, name: k.keyword, ingredients: [] })}>
@@ -82,60 +122,57 @@ export default function HomePage() {
               ))}
             </div>
           )}
+        </div>
 
-          <div className="label">담은 품목 {basket.items.length} / {BASKET_MAX}</div>
-          <div className="basket-box">
-            {basket.items.length === 0 && <span className="muted small">약·영양제·음식을 검색해서 담아 주세요. 2개 이상이면 확인할 수 있어요.</span>}
-            {basket.items.map((p) => (
-              <span key={p.type + p.externalId} className="chip static">
-                <span className="muted">{TYPE_LABEL[p.type]}</span> {p.name}
-                <button type="button" className="chip-x" aria-label={`${p.name} 빼기`} onClick={() => basket.remove(p)}>✕</button>
-              </span>
-            ))}
-          </div>
-
-          <button type="button" className="primary dark" disabled={basket.items.length < 2 || checking} onClick={check}>
-            {checking ? '확인 중… (공공 API 조회, 처음에는 조금 걸려요)' : '조합 확인하기'}
+        <div className="ask-foot">
+          <span className="muted small">
+            {items.length < 2 ? '품목을 2개 이상 넣으면 확인할 수 있어요.' : `${items.length}개 넣었어요 (최대 ${BASKET_MAX}개).`}
+            {!member && ' 로그인 없이 쓸 수 있고, 넣은 품목은 서버에 저장되지 않아요.'}
+          </span>
+          <button type="button" className="primary dark inline" disabled={items.length < 2 || checking} onClick={check}>
+            {checking ? '확인 중…' : '확인하기'}
           </button>
-          {!member && <p className="muted small">로그인 없이 쓸 수 있어요. 입력한 품목은 서버에 저장되지 않아요.</p>}
-          {error && <p className="error">{error}</p>}
-        </section>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+      </section>
 
-        {/* 즉시 결과 미리보기: 조합 바로 확인 아래에 한 줄로 */}
-        <section className="card preview-row" aria-live="polite">
-          <h2>즉시 결과 미리보기</h2>
-          {!result && (
-            <div className="preview-inline">
-              <SignalLight cls="unknown" horizontal />
-              <span className="muted">품목을 2개 이상 담고 '조합 확인하기'를 누르면 여기에 결과가 먼저 보여요.</span>
-            </div>
-          )}
-          {result && (
-            <div className="preview-inline">
-              <SignalLight cls={head.cls} horizontal />
-              <strong className="preview-level">{head.label}</strong>
-              <span className="muted">위험 {sum.danger}건 · 주의 {sum.caution}건</span>
-              {result.issues[0] && (
-                <span className="preview-issue">
-                  {result.issues[0].products.join(' + ')} — {ISSUE_LABEL[result.issues[0].issueType]}
-                  {result.issues.length > 1 && ` 외 ${result.issues.length - 1}건`}
-                </span>
-              )}
-              <Link className="more" to="/result" state={{ result }}>판정 결과 자세히 보기 →</Link>
-            </div>
-          )}
-        </section>
-      </div>
+      {/* 답: 문장으로 */}
+      <section className={`answer ${answer ? answer.head.cls : 'idle'}`} aria-live="polite">
+        <SignalLight cls={answer ? answer.head.cls : 'unknown'} />
+        {!answer && (
+          <div className="answer-text">
+            <p className="answer-title muted">{checking ? '확인하고 있어요…' : '여기에 답이 나와요.'}</p>
+            <p className="muted small">위 문장을 채우고 '확인하기'를 누르면, 함께 먹어도 되는지와 그 이유를 알려 드려요.</p>
+          </div>
+        )}
+        {answer && (
+          <div className="answer-text">
+            <h2 className="answer-title">{answer.title}</h2>
+            {answer.body && <p>{answer.body}</p>}
+            <p className="answer-foot">
+              <Link to="/result" state={{ result }}>근거와 성분까지 자세히 보기</Link>
+              <span className="muted small">의사·약사 상담을 대신하지 않아요.</span>
+            </p>
+          </div>
+        )}
+      </section>
 
       {!member && (
         <section className="banner">
           <div>
             <strong>자주 먹는 약이 있다면 회원으로 저장하세요</strong>
-            <div className="muted">내 복용 목록 저장 · 새 품목 추가 시 자동 점검</div>
+            <div className="muted">내 복용 목록을 저장하고, 새 품목을 넣을 때마다 자동으로 점검해요.</div>
           </div>
           <button type="button" className="primary dark inline" onClick={() => navigate('/signup')}>무료로 가입하기</button>
         </section>
       )}
     </div>
+  );
+}
+
+/** 문장의 빈칸: 누르면 아래 '품목 찾기' 칸으로 커서가 간다 */
+function SlotButton({ children, onClick, small = false }) {
+  return (
+    <button type="button" className={`slot empty${small ? ' small' : ''}`} onClick={onClick}>{children}</button>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ProductSearch from '../components/ProductSearch.jsx';
 import SignalLight from '../components/SignalLight.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -28,6 +29,8 @@ export default function MyItemsPage() {
   const [check, setCheck] = useState(null);          // 마지막 점검 결과
   const [checkedAt, setCheckedAt] = useState(null);
   const [checking, setChecking] = useState(false);   // 판정 중에는 버튼을 막아 기록이 중복 저장되지 않게
+  const [askClear, setAskClear] = useState(false);   // 목록 비우기 확인 모달
+  const [clearing, setClearing] = useState(false);
   const [history, setHistory] = useState([]);
 
   const loadItems = () => api.get('/me/items')
@@ -106,6 +109,22 @@ export default function MyItemsPage() {
   const shown = items.filter((it) => tab === 'ALL' || it.product.type === tab);
   const head = check ? levelOf(check.overallLevel, check.complete, check.issues.length) : null;
 
+  const clearAll = async () => {
+    setClearing(true);
+    try {
+      const res = await api.delete('/me/items');
+      setItems([]);
+      setCheck(null); // 목록이 비었으니 지난 점검 결과는 더 이상 맞지 않음
+      setCheckedAt(null);
+      setAskClear(false);
+      toast.success(`복용 목록 ${res.data.deleted}개를 모두 비웠어요.`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <div className="my-page">
       <div className="title-row">
@@ -114,11 +133,14 @@ export default function MyItemsPage() {
           {showAdd ? '닫기' : '+ 품목 추가'}
         </button>
       </div>
+      <ConfirmDialog open={askClear} title="복용 목록을 모두 비울까요?"
+                     message={`복용 목록 ${items.length}개가 모두 삭제되고, 되돌릴 수 없어요. 판정 기록은 그대로 남아요.`}
+                     confirmLabel="모두 비우기" busy={clearing} onConfirm={clearAll} onCancel={() => setAskClear(false)} />
 
       <section className={`banner-check ${head ? head.cls : 'unknown'}`}>
         <SignalLight cls={head ? head.cls : 'unknown'} horizontal />
         <div className="banner-text">
-          {checking && <strong>점검 중… (공공 API 조회)</strong>}
+          {checking && <strong>점검 중…</strong>}
           {!checking && head && (
             <>
               <strong>현재 목록 점검: {head.label}{check.issues.length > 0 && ` ${check.issues.length}건`}</strong>
@@ -145,13 +167,19 @@ export default function MyItemsPage() {
 
       <div className="split my">
         <section className="card">
-          <div className="tabs-line" role="tablist">
-            {TABS.map((t) => (
-              <button key={t.value} type="button" role="tab" aria-selected={tab === t.value}
-                      className={tab === t.value ? 'tab-line active' : 'tab-line'} onClick={() => setTab(t.value)}>
-                {t.label} <span className="count">{count(t.value)}</span>
-              </button>
-            ))}
+          {/* 탭 줄 오른쪽 끝에 '목록 비우기': 지우는 대상(이 목록) 바로 위에 둔다 */}
+          <div className="tabs-bar">
+            <div className="tabs-line" role="tablist">
+              {TABS.map((t) => (
+                <button key={t.value} type="button" role="tab" aria-selected={tab === t.value}
+                        className={tab === t.value ? 'tab-line active' : 'tab-line'} onClick={() => setTab(t.value)}>
+                  {t.label} <span className="count">{count(t.value)}</span>
+                </button>
+              ))}
+            </div>
+            {items.length > 0 && (
+              <button type="button" className="danger-outline" disabled={checking} onClick={() => setAskClear(true)}>목록 비우기</button>
+            )}
           </div>
 
           {loading && <p className="muted">불러오는 중…</p>}

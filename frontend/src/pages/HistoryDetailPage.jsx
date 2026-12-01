@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ResultView from '../components/ResultView.jsx';
+import { useToast } from '../components/Toast.jsx';
+import { deleteDialogText } from './HistoryPage.jsx';
 import { TYPE_LABEL, byTypeOrder, formatDateTime } from '../labels.js';
 
 export default function HistoryDetailPage() {
@@ -9,6 +12,10 @@ export default function HistoryDetailPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [asking, setAsking] = useState(false); // 삭제 확인 모달
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
+  const toast = useToast();
 
   useEffect(() => {
     setLoading(true);
@@ -17,6 +24,18 @@ export default function HistoryDetailPage() {
       .catch((err) => setError(errorMessage(err)))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const remove = async () => {
+    setDeleting(true);
+    try {
+      await api.delete(`/checks/${id}`);
+      toast.success('판정 기록을 삭제했어요.');
+      navigate('/history', { replace: true }); // 지운 기록 주소로 '뒤로 가기' 하지 않게
+    } catch (err) {
+      toast.error(errorMessage(err));
+      setDeleting(false);
+    }
+  };
 
   return (
     <section className="card">
@@ -37,6 +56,11 @@ export default function HistoryDetailPage() {
       {loading && <p className="muted">불러오는 중…</p>}
       {error && <p className="error">{error}</p>}
       <ResultView result={result} showSaved={false} />
+      {result && !error && (
+        <div className="history-detail-actions"><button type="button" className="danger-outline" onClick={() => setAsking(true)}>이 기록 삭제</button></div>
+      )}
+      <ConfirmDialog open={asking} {...(result ? deleteDialogText(result.productNames) : {})}
+                     busy={deleting} onConfirm={remove} onCancel={() => setAsking(false)} />
     </section>
   );
 }

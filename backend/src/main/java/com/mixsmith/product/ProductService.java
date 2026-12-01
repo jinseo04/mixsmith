@@ -232,7 +232,8 @@ public class ProductService {
         return findOrCreate(type, externalId, name, company);
     }
 
-    private Product findOrCreate(ProductType type, String externalId, String name, String company) {
+    private Product findOrCreate(ProductType type, String externalId, String rawName, String company) {
+        String name = ProductNames.display(rawName); // 수출명 등을 떼고 저장 (예전에 저장된 이름도 다시 검색되면 다듬어진다)
         return productRepository.findWithIngredients(type, externalId)
                 .map(p -> {
                     p.updateInfo(name, company);

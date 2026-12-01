@@ -110,7 +110,7 @@ export default function SearchAutocomplete({ type, onPick, placeholder, hint }) 
         <div className="dropdown">
           {/* 목록: 4개 높이만 보이고 나머지는 스크롤. 마지막 줄이 살짝 잘려 보여 스크롤할 수 있다는 걸 알 수 있다 */}
           <div className="dropdown-list" role="listbox">
-            {loading && <p className="muted small dropdown-msg">검색 중… (공공 API 조회)</p>}
+            {loading && <p className="muted small dropdown-msg">검색 중…</p>}
             {!loading && error && <p className="error small dropdown-msg">{error}</p>}
             {!loading && results.map((p) => (
               <button type="button" key={p.type + p.externalId} className="dropdown-item" role="option" onClick={() => pick(p)}>

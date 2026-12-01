@@ -1,0 +1,311 @@
+/* ================================================================
+   색·정돈 (styles.css, wireframe.css 다음에 불러온다)
+   - 색은 여기 :root 변수만 바꾸면 화면 전체가 따라 바뀐다.
+   - 팔레트: 'linen-harbour' (따뜻한 아이보리 바탕 + 짙은 남청색 강조).
+     병원·약국 안내문처럼 차분하고 믿음 가는 톤을 고르고, 신호등 세 색(빨강·노랑·초록)과
+     겹치지 않게 강조색은 파랑 계열 한 가지만 쓴다.
+   ================================================================ */
+:root {
+  --bg: #f3f1ec;          /* 바탕: 따뜻한 아이보리 */
+  --surface: #ffffff;     /* 카드 */
+  --soft: #ece8e0;        /* 옅은 채움(선택된 줄, 안내 상자) */
+  --line: #e0dbd0;        /* 테두리·구분선 */
+  --ink: #1d2530;         /* 본문 글자 */
+  --muted: #5d6570;       /* 보조 글자 (바탕 위 대비 4.5:1 이상) */
+  --brand: #2c5877;       /* 강조: 남청색 (링크·주 버튼·선택 표시) */
+  --brand-strong: #224763;
+  --brand-soft: #e4edf3;
+  --dark: var(--brand);   /* wireframe.css의 '진한 버튼'은 강조색으로 */
+  --caution-ink: #8a5a00; /* 노랑 글자는 흰 바탕에서 읽히게 진하게 */
+  --shadow: 0 1px 2px rgba(29, 37, 48, .05), 0 1px 1px rgba(29, 37, 48, .03);
+  --ring: 0 0 0 3px rgba(44, 88, 119, .25);
+  /* 움직임 기준: 피드백은 짧게, 상태 변화는 보통, 겹쳐 뜨는 창은 조금 길게. 나갈 때는 들어올 때보다 빠르게 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);  /* 빠르게 출발해 부드럽게 멈춤 */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);      /* 사라질 때 */
+  --dur-press: 100ms;
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 280ms;
+  background: var(--bg);
+  color: var(--ink);
+}
+body { background: var(--bg); }
+
+/* ---- 한글 줄바꿈: 단어 중간('알려드려|요')에서 끊지 않기. 띄어쓰기 없는 긴 제품명은 넘치지 않게 어디서든 끊음 ---- */
+body { word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, .page-title { text-wrap: balance; letter-spacing: -0.01em; }
+
+/* ---- 머리글 ---- */
+.header { background: var(--surface); border-bottom-color: var(--line); }
+.header nav a { color: var(--muted); transition: color .15s, border-color .15s; }
+.header nav a:hover { color: var(--ink); }
+.header nav a.active { color: var(--ink); border-bottom-color: var(--brand); }
+.logo-mark { border-color: var(--brand); background: var(--brand); color: #fff; }
+.avatar { background: var(--brand-soft); }
+.user .me:hover { color: var(--brand); }
+
+/* ---- 카드 ---- */
+.card { border-color: var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.card.gray, .banner { background: var(--soft); }
+.banner { border: 1px solid var(--line); }
+
+/* ---- 버튼: 모양은 그대로, 색과 손에 닿는 반응만 통일 ----
+   마우스를 올리면 색만 바뀌고(버튼이 스스로 움직이지 않음), 누르면 살짝 눌림. 키보드 이동은 파란 테두리 */
+button, .btn, .pill, .chip { transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+  transform var(--dur-press) var(--ease-out), box-shadow var(--dur-fast) ease; }
+button:focus-visible, .btn:focus-visible, a:focus-visible, .pill:focus-visible { outline: none; box-shadow: var(--ring); }
+
+button.primary, button.primary.dark, .btn.dark, button.outline.current, .pill.active, .tab.active {
+  background: var(--brand); border-color: var(--brand); color: #fff;
+}
+button.primary:hover:not(:disabled), .btn.dark:hover { background: var(--brand-strong); border-color: var(--brand-strong); }
+button.primary:disabled { background: #b9c3cb; border-color: #b9c3cb; opacity: 1; }
+button.outline, .btn { border-color: var(--ink); }
+button.outline:hover:not(:disabled):not(.current), .btn:not(.dark):hover { background: var(--soft); }
+.pill { border-color: var(--line); color: var(--ink); }
+.pill:hover:not(.active) { border-color: var(--brand); color: var(--brand); }
+button.link { color: var(--brand); }
+button.link:hover { text-decoration: underline; }
+button.danger-btn:hover:not(:disabled) { background: #b8271e; border-color: #b8271e; }
+
+/* ---- 입력칸 ---- */
+input, select { border-color: var(--line); background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+input:hover:not(:disabled), select:hover:not(:disabled) { border-color: #c9c2b4; }
+input:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+
+/* ---- 작은 표시들 ---- */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+.tag { background: var(--brand-soft); color: var(--brand-strong); }
+.badge, .tag, .lvl { white-space: nowrap; flex-shrink: 0; } /* 좁은 칸에서 '주/의'처럼 세로로 쪼개지지 않게 */
+.tab-line.active { color: var(--ink); border-bottom-color: var(--brand); }
+.banner-check { border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tag.gray { background: var(--soft); color: var(--muted); }
+.chip { border-color: var(--line); }
+.chip:hover { background: var(--soft); }
+.dropdown-item:hover, .result-list li.active, .menu-item.active { background: var(--brand-soft); }
+.lvl.caution, .status-pill.지연 { color: var(--caution-ink); }
+.badge.caution { color: #3a2a00; }
+.basket-box { border-color: #c9c2b4; background: #faf9f6; }
+.note, .legend { border-color: #c9c2b4; }
+.admin-bar { background: var(--ink); }
+
+/* ---- 판정 결과: 종합 판정 카드 테두리·바탕을 등급 색으로 (한눈에 위험/주의/안전 구분) ---- */
+.verdict { border-width: 2px; box-shadow: var(--shadow); }
+.verdict.danger { border-color: var(--danger); background: #fdf3f2; }
+.verdict.caution { border-color: var(--caution); background: #fff9ea; }
+.verdict.safe { border-color: var(--safe); background: #f1faf5; }
+.verdict.unknown { border-color: var(--unknown); background: var(--soft); }
+.preview-level.danger { color: var(--danger); }
+.preview-level.caution { color: var(--caution-ink); }
+.preview-level.safe { color: var(--safe); }
+/* 문제 카드: 한쪽 굵은 띠 대신 전체 테두리 + 옅은 등급색 바탕 (등급은 안쪽 배지 글자로도 표시) */
+.issue { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.issue.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: #fdf6f5; }
+.issue.caution { border-color: color-mix(in srgb, var(--caution) 45%, var(--line)); background: #fffaf0; }
+
+/* ---- 회원가입 약관 동의: '전체 동의'와 각 항목 줄 높이를 44px로 같게 (체크박스 간격이 32/46/45px로 들쭉날쭉하던 것) ---- */
+.consents { padding: 4px 16px 4px; }
+.consents legend { margin-bottom: 4px; }
+.consents > .check-row, .consent-row { min-height: 44px; }
+.consent { padding: 0; }
+.consent .consent-text, .consent .field-msg { margin: 0 0 10px; }
+.consent-row .link { padding: 6px 4px; }
+.consent .field-msg { padding-left: 28px; } /* 오류 문구를 체크박스 옆 글자와 같은 선에서 시작 (체크박스 13px + 기본 여백 6px + 간격 8px) */
+
+/* ---- 헤더 (A안): 캡슐 로고 + 왼쪽 버튼형 메뉴 + 담은 품목 ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.header { min-height: 60px; padding-top: 0; padding-bottom: 0; gap: 20px; }
+.logo { gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.capsule { display: inline-flex; width: 34px; height: 16px; border-radius: 999px; overflow: hidden; transform: rotate(-30deg);
+  box-shadow: 0 1px 2px rgba(29, 37, 48, .2); flex-shrink: 0; }
+.capsule i { flex: 1; display: block; }
+.capsule i:first-child { background: var(--brand); }
+.capsule i:last-child { background: var(--soft); box-shadow: inset 1px 0 0 rgba(29, 37, 48, .12); }
+.header nav { flex: 1; justify-content: flex-start; gap: 4px; }
+.header nav a { padding: 7px 12px; border: 0; border-radius: 8px; color: var(--muted); font-weight: 500; }
+.header nav a:hover { color: var(--ink); background: var(--bg); }
+.header nav a.active { color: var(--ink); background: var(--soft); font-weight: 700; }
+.basket-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink) !important; font-size: 13px; white-space: nowrap; transition: border-color var(--dur-fast) ease; }
+.basket-badge:hover { border-color: var(--brand); }
+.basket-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.basket-n.zero { background: var(--line); color: var(--muted); }
+.header.simple .logo { font-size: 19px; }
+
+/* ---- 메인 (3안): 한 문장 질문 ---- */
+.ask-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 920px; margin: 8px auto 0; }
+.ask { display: grid; gap: 20px; padding: 28px 28px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.sentence { margin: 0; font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; line-height: 1.85; letter-spacing: -0.02em; color: var(--ink); text-wrap: pretty; }
+.sentence .word { white-space: nowrap; }
+/* 좁은 화면: 긴 제품명 칩은 칩 안에서 줄바꿈해 화면 밖으로 밀어내지 않게 */
+.sentence .word:has(.slot.filled) { white-space: normal; }
+.ask, .answer { min-width: 0; }
+.slot { display: inline-flex; align-items: center; gap: 8px; vertical-align: baseline; margin: 0 2px; padding: 0 12px; border-radius: 12px;
+  font: inherit; font-size: .86em; line-height: 1.55; letter-spacing: -0.02em; white-space: nowrap; max-width: 100%; }
+/* 칩은 안쪽 '제품명' 글자의 기준선으로 문장과 줄을 맞춘다 (작은 '약/음식' 표시 기준이면 칩 전체가 6px쯤 내려가 '이랑'이 떠 보임) */
+.slot.filled { align-items: baseline; white-space: normal; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand-strong); border: 1.5px solid color-mix(in srgb, var(--brand) 30%, transparent); padding-right: 6px; }
+.slot-type { align-self: center; font-size: .5em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--brand); letter-spacing: 0; }
+.slot-x { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--brand); font-size: 13px; font-weight: 700; }
+.slot-x:hover { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+button.slot.empty, button.slot.more { border: 1.5px dashed #b9b2a4; background: var(--bg); color: var(--muted); font-weight: 500; cursor: pointer; }
+button.slot.empty:hover, button.slot.more:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+button.slot.small { font-size: .62em; padding: 2px 12px; }
+button.slot.more { border-style: solid; font-size: .7em; }
+.josa { margin-left: -2px; }
+.sentence .tail { white-space: nowrap; } /* "같이 먹어도 될까요?"는 중간에서 끊지 않음 */
+
+.find { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.find-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.find-label { font-size: 14px; font-weight: 700; }
+.find .pills { margin: 0; }
+.find .dropdown { margin-top: 8px; }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quick .chip { padding: 3px 12px; font-size: 13px; }
+.ask-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.ask-foot .muted { max-width: 52ch; }
+.ask-foot button.primary { min-width: 140px; padding-top: 11px; padding-bottom: 11px; font-size: 15px; }
+
+.answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; padding: 22px 26px; border-radius: 18px;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.answer.idle { border-style: dashed; border-width: 1.5px; border-color: #c9c2b4; background: transparent; box-shadow: none; }
+.answer.danger { border-color: var(--danger); background: #fdf3f2; }
+.answer.caution { border-color: var(--caution); background: #fff9ea; }
+.answer.safe { border-color: var(--safe); background: #f1faf5; }
+.answer.unknown { border-color: var(--unknown); background: var(--soft); }
+.answer:not(.idle) { animation: rise-in var(--dur-slow) var(--ease-out) both; }
+.answer .signal { margin-top: 4px; }
+.answer .signal.danger .lamp.red, .answer .signal.caution .lamp.yellow, .answer .signal.safe .lamp.green { animation-delay: 60ms; }
+.answer-text { display: grid; gap: 6px; min-width: 0; }
+.answer-title { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35; letter-spacing: -0.02em; font-weight: 800; text-wrap: balance; }
+.answer.idle .answer-title { font-size: 18px; font-weight: 600; }
+.answer.danger .answer-title { color: #8f1d15; }
+.answer.caution .answer-title { color: var(--caution-ink); }
+.answer.safe .answer-title { color: #156b3e; }
+.answer-text p { margin: 0; }
+.answer-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 6px !important; }
+.answer-foot a { font-weight: 700; }
+
+/* ---- 내 복용 목록: 탭 줄 오른쪽 끝에 '목록 비우기' (밑줄은 탭 줄과 버튼 아래로 한 줄) ---- */
+.tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.tabs-bar .tabs-line { border-bottom: 0; margin-bottom: 0; flex-wrap: wrap; }
+.tabs-bar .danger-outline { margin-left: auto; }
+
+/* ---- 휴대폰 너비 ---- */
+@media (max-width: 640px) {
+  .main { padding: 0 16px; margin-top: 16px; }
+  /* 머리글: 1줄째 로고·로그인, 2줄째 메뉴 (가운데 메뉴가 끼어 두 줄로 흩어지던 것 정리) */
+  .header { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 10px 16px 0; }
+  .header nav { grid-column: 1 / -1; order: 3; justify-content: flex-start; gap: 16px; overflow-x: auto; }
+  .header nav a { padding: 8px 2px 10px; white-space: nowrap; }
+  .header .user { gap: 8px; flex-wrap: nowrap; }
+  .header .user .btn { padding: 6px 12px; }
+  .header.simple { padding-bottom: 10px; }
+  h1 { font-size: 24px; }
+  .card { padding: 16px; }
+  /* 즉시 결과 미리보기: 제목 위, 신호등·안내 아래로 (좁은 칸에 세로로 찌그러지던 것 정리) */
+  .preview-row { flex-direction: column; align-items: flex-start; padding: 16px; }
+  .preview-inline { width: 100%; }
+  .banner { padding: 16px; }
+  .banner .btn, .banner button { width: 100%; text-align: center; }
+  /* 로그인하면 메뉴가 4개(판정 기록 포함)라 390px 폭에 들어가게 간격을 줄임 */
+  .header nav { gap: 0; }
+  .header nav a { padding: 6px 8px; font-size: 14px; }
+  .basket-badge .basket-label { display: none; }
+  .basket-badge { padding: 4px; }
+  .ask { padding: 20px 16px 16px; gap: 16px; }
+  .sentence { line-height: 1.95; }
+  .answer { padding: 18px 16px; gap: 14px; }
+  .ask-foot button.primary { width: 100%; }
+  /* 판정 기록 한 줄: 이름은 위, 날짜·삭제는 아래 줄로 */
+  .list li:has(.history-actions) { flex-wrap: wrap; row-gap: 6px; }
+  .list li .history-name { flex: 1 1 100%; }
+  .history-actions { margin-left: auto; }
+}
+
+
+/* ================================================================
+   움직임 (화면이 무엇을 했는지 알려 주는 용도만. 장식용 등장 효과는 두지 않는다)
+   - 대표 장면: 판정이 나오면 신호등의 해당 칸이 '켜진다' (꺼진 회색 → 등급 색 + 은은한 빛)
+   - 연결: 화면 전환, 모달·토스트·자동완성 목록이 열리고 닫힘
+   - 반응: 버튼 누름, 담은 품목이 들어옴, 지운 기록이 빠짐
+   움직임 줄이기 설정이면 이동·크기 변화는 빼고 흐려짐·색 변화만 남긴다
+   ================================================================ */
+
+/* 누를 때: 살짝 눌림 (마우스를 올렸을 때 버튼이 스스로 움직이지는 않음 → 가장자리에서 떨림 방지) */
+button.primary:active:not(:disabled), button.outline:active:not(:disabled), button.danger-btn:active:not(:disabled),
+button.danger-outline:active:not(:disabled), .btn:active, .pill:active, .chip:active, .tab:active, .tab-line:active,
+.search-box .clear:active { transform: scale(.97); }
+.chip.static:active { transform: none; } /* 담은 품목 표시 칩은 버튼이 아니라 눌림 반응을 주지 않음 */
+
+/* 화면 전환: 짧게 나타남. 이전 화면은 바로 사라지므로 완전히 투명한 상태에서 시작하지 않는다(빈 화면 깜빡임 방지) */
+.page { animation: page-in var(--dur) var(--ease-out) both; }
+@keyframes page-in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes page-fade { from { opacity: .4; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 판정 결과 카드 등장 (안쪽 신호등은 카드가 자리 잡은 뒤 켜짐) */
+.result { animation: rise-in var(--dur-slow) var(--ease-out) both; }
+
+/* 신호등 켜짐 */
+.signal.danger .lamp.red { --lamp: var(--danger); }
+.signal.caution .lamp.yellow { --lamp: var(--caution); }
+.signal.safe .lamp.green { --lamp: var(--safe); }
+.signal.danger .lamp.red, .signal.caution .lamp.yellow, .signal.safe .lamp.green {
+  background: var(--lamp);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lamp) 60%, transparent);
+  animation: lamp-on 420ms var(--ease-out) 140ms both;
+}
+/* 메인 미리보기 줄에는 등장하는 카드가 없으므로 기다리지 않고 글자와 함께 켠다 */
+.preview-row .signal.danger .lamp.red, .preview-row .signal.caution .lamp.yellow, .preview-row .signal.safe .lamp.green { animation-delay: 0ms; }
+.preview-inline > :not(.signal) { animation: fade-in var(--dur) var(--ease-out) both; }
+@keyframes lamp-on {
+  0% { background: #4b5058; box-shadow: 0 0 0 0 transparent; }
+  45% { box-shadow: 0 0 16px 2px color-mix(in srgb, var(--lamp) 70%, transparent); }
+  100% { background: var(--lamp); box-shadow: 0 0 10px color-mix(in srgb, var(--lamp) 60%, transparent); }
+}
+
+/* 자동완성 목록: 입력칸 바로 아래에서 펼쳐짐 */
+.dropdown { animation: drop-in var(--dur) var(--ease-out) both; transform-origin: top center; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px) scaleY(.98); } to { opacity: 1; transform: none; } }
+
+/* 담은 품목 칩: 새로 담긴 것만 들어옴 (이미 있던 칩은 그대로) */
+.basket-box .chip.static { animation: chip-in var(--dur) var(--ease-out) both; }
+@keyframes chip-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* 토스트: 아래에서 올라오고, 사라질 때는 더 빨리 내려가며 흐려짐 */
+.toast { animation: toast-in var(--dur) var(--ease-out) both; }
+.toast.leaving { animation: toast-out var(--dur-fast) var(--ease-in) both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(6px) scale(.98); } }
+
+/* 확인 모달: 배경이 어두워지며 창이 살짝 커지듯 나타나고, 닫힐 때는 더 빨리 */
+.confirm-dialog[open] { animation: dialog-in var(--dur) var(--ease-out) both; }
+.confirm-dialog[open]::backdrop { animation: fade-in var(--dur) ease both; }
+.confirm-dialog.closing { animation: dialog-out 140ms var(--ease-in) both; }
+.confirm-dialog.closing::backdrop { animation: fade-out 140ms ease both; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* 지운 판정 기록: 옆으로 살짝 밀리며 사라지고(180ms), 그 자리가 접히며(160ms) 아래 줄이 부드럽게 올라옴.
+   접힘 높이는 지우기 직전에 잰 줄 높이(--row-h)에서 시작 */
+.list li.leaving { animation: row-out 180ms var(--ease-in) both, row-collapse 160ms var(--ease-out) 180ms forwards;
+  pointer-events: none; overflow: hidden; }
+@keyframes row-out { to { opacity: 0; transform: translateX(12px); } }
+@keyframes row-collapse { from { max-height: var(--row-h, 60px); } to { max-height: 0; padding-top: 0; padding-bottom: 0; border-bottom-width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 이동·크기 변화는 빼고, 상태를 알려 주는 흐려짐·색 변화는 남긴다 */
+  button, .btn, .pill, .chip { transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+  button:active, .btn:active, .pill:active, .chip:active { transform: none !important; }
+  .page { animation: page-fade var(--dur-fast) ease both; }
+  .result, .dropdown, .basket-box .chip.static, .toast, .confirm-dialog[open] { animation: fade-in var(--dur-fast) ease both; }
+  .confirm-dialog.closing { animation-duration: 140ms !important; }
+  .toast.leaving, .confirm-dialog.closing, .list li.leaving { animation: fade-out var(--dur-fast) ease both; }
+  .signal.danger .lamp.red, .signal.caution .lamp.yellow, .signal.safe .lamp.green { animation: lamp-fade var(--dur) ease both; }
+  @keyframes lamp-fade { from { background: #4b5058; box-shadow: none; } }
+}
