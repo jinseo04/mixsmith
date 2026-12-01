@@ -13,6 +13,7 @@
 | 담당 | 브랜치/PR | 내용 | 다음 사람이 알아야 할 점 |
 | --- | --- | --- | --- |
 | jinseo04 | `main` | 프로젝트 초기 업로드, README·CLAUDE.md 정리 | `.env`는 각자 만들어야 함 |
+| jinseo04 | `feature/wireframe-screens` | 와이어프레임(복용 알림·기록 제외) 반영. 백엔드: 이메일 중복 확인, 가입 약관·출생연도·비밀번호 규칙(영문+숫자), 마이페이지 API(정보 수정·비밀번호 변경·요약·동의 철회·탈퇴), 회원 정지(`status`), 관리자 회원 목록·정지, 호출 현황(`/admin/stats`), 내 목록 용량·복용 시간·수정(PATCH), 키워드 '연결 성분', 약 분류·이미지·효능, 병용금기 상대 성분(`/products/{type}/{id}/taboo`), 성분 이름 검색. 프론트: 메인·품목 검색·판정 결과·로그인·가입·내 목록·마이페이지·관리자 화면 구성(색은 그대로, 나중에 바꿈) | 서버를 **다시 켜야** 새 칸(`member.status`·`birth_year`, `user_item.dose`·`timing`, `product.category`·`image_url`·`efficacy_text`, `food_keyword.linked_ingredient`)이 자동으로 생겨요. 확인: `gradlew test`, `npm run build`, 새 API 전부 직접 호출, 메인·검색·결과·가입·로그인·내 목록·마이페이지·관리자 화면 직접 클릭. 못 한 것: 판정 기록 화면 재확인, 비밀번호 변경·탈퇴·정지의 화면 클릭(API로만 확인), 휴대폰 너비, 영양제 판정. 정지는 로그인에서만 막아서 이미 받은 토큰은 최대 1시간 더 쓸 수 있음. 호출 현황은 서버 메모리라 재시작하면 0부터 |
 | jinseo04 | `feature/ci-automerge` | GitHub Actions: PR 테스트·빌드 통과 시 자동 머지 (`.github/workflows/ci.yml`) | 실제 Actions 실행은 PR을 올려야 확인됨. 충돌은 자동으로 못 풀어서 PR에 남음 |
 | jinseo04 | `feature/search-suggest` | 검색 화면: 비슷한 이름 추천(`frontend/src/similar.js`), 품목 선택 시 결과 목록 닫기 | `npm run build` 통과. 브라우저에서 직접 눌러 보는 확인은 아직 안 함 |
 | SH0315 | `fix/mac-gradlew` | Mac/Linux에서 `./gradlew` 실행 권한 추가, `backend/data/`를 .gitignore에 추가 | Windows에는 영향 없음 |

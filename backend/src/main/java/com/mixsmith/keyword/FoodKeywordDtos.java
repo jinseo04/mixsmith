@@ -17,15 +17,16 @@ public final class FoodKeywordDtos {
             @NotNull RiskLevel level,
             @NotBlank @Size(max = 300) String description,
             @NotBlank @Size(max = 300) @Pattern(regexp = "https?://.+", message = "http(s):// 로 시작하는 출처 주소가 필요합니다.")
-            String sourceUrl) {
+            String sourceUrl,
+            @Size(max = 50) String linkedIngredient) {
     }
 
     public record FoodKeywordResponse(Long id, String keyword, String aliases, RiskLevel level,
-                                      String description, String sourceUrl) {
+                                      String description, String sourceUrl, String linkedIngredient) {
 
         public static FoodKeywordResponse from(FoodKeyword k) {
             return new FoodKeywordResponse(k.getId(), k.getKeyword(), k.getAliases(), k.getLevel(),
-                    k.getDescription(), k.getSourceUrl());
+                    k.getDescription(), k.getSourceUrl(), k.getLinkedIngredient());
         }
     }
 }

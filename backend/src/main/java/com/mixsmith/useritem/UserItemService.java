@@ -40,9 +40,20 @@ public class UserItemService {
         if (userItemRepository.existsByMemberIdAndProductId(memberId, product.getId())) {
             throw new ApiException(ErrorCode.DUPLICATE, "이미 내 목록에 있는 품목입니다.");
         }
-        UserItem saved = userItemRepository.save(
-                UserItem.create(memberRepository.getReferenceById(memberId), product, req.memo()));
+        UserItem saved = userItemRepository.save(UserItem.create(
+                memberRepository.getReferenceById(memberId), product, req.memo(), req.dose(), req.timing()));
         return UserItemResponse.from(saved);
+    }
+
+    /** 용량·복용 시간·메모 수정. 소유자만 가능 */
+    @Transactional
+    public UserItemResponse update(Long memberId, Long itemId, UpdateRequest req) {
+        UserItem item = userItemRepository.findById(itemId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        if (!item.isOwnedBy(memberId)) {
+            throw new ApiException(ErrorCode.FORBIDDEN, "본인 목록의 항목만 수정할 수 있습니다.");
+        }
+        item.update(req.dose(), req.timing(), req.memo());
+        return UserItemResponse.from(item);
     }
 
     @Transactional
@@ -69,13 +80,19 @@ public class UserItemService {
         return checkService.check(refs, memberId);
     }
 
-    public record AddRequest(@NotNull ProductType type, @NotBlank String externalId, @Size(max = 50) String memo) {
+    public record AddRequest(@NotNull ProductType type, @NotBlank String externalId, @Size(max = 50) String memo,
+                             @Size(max = 30) String dose, @Size(max = 20) String timing) {
     }
 
-    public record UserItemResponse(Long id, ProductResponse product, String memo, LocalDateTime createdAt) {
+    public record UpdateRequest(@Size(max = 30) String dose, @Size(max = 20) String timing, @Size(max = 50) String memo) {
+    }
+
+    public record UserItemResponse(Long id, ProductResponse product, String memo, String dose, String timing,
+                                   LocalDateTime createdAt) {
 
         static UserItemResponse from(UserItem u) {
-            return new UserItemResponse(u.getId(), ProductResponse.from(u.getProduct()), u.getMemo(), u.getCreatedAt());
+            return new UserItemResponse(u.getId(), ProductResponse.from(u.getProduct()), u.getMemo(), u.getDose(),
+                    u.getTiming(), u.getCreatedAt());
         }
     }
 }

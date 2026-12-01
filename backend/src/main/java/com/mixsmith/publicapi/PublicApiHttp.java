@@ -90,7 +90,20 @@ public class PublicApiHttp {
         return rowsOf(body.path("row"));
     }
 
+    /** 호출 결과(성공·실패)와 걸린 시간을 관리자 호출 현황에 기록한다 */
     private JsonNode getJson(String api, URI uri) {
+        long start = System.nanoTime();
+        boolean ok = false;
+        try {
+            JsonNode node = fetchJson(api, uri);
+            ok = true;
+            return node;
+        } finally {
+            ApiMetrics.record(api, (System.nanoTime() - start) / 1_000_000, ok);
+        }
+    }
+
+    private JsonNode fetchJson(String api, URI uri) {
         String text;
         try {
             text = restClient.get().uri(uri).retrieve().body(String.class);

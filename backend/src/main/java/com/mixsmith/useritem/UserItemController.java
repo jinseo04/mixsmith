@@ -2,6 +2,7 @@ package com.mixsmith.useritem;
 
 import com.mixsmith.check.CheckDtos.CheckResponse;
 import com.mixsmith.useritem.UserItemService.AddRequest;
+import com.mixsmith.useritem.UserItemService.UpdateRequest;
 import com.mixsmith.useritem.UserItemService.UserItemResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,6 +37,13 @@ public class UserItemController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserItemResponse add(@AuthenticationPrincipal Long memberId, @Valid @RequestBody AddRequest req) {
         return service.add(memberId, req);
+    }
+
+    /** 용량·복용 시간·메모 수정 (본인 항목만) */
+    @PatchMapping("/{id}")
+    public UserItemResponse update(@AuthenticationPrincipal Long memberId, @PathVariable Long id,
+                                   @Valid @RequestBody UpdateRequest req) {
+        return service.update(memberId, id, req);
     }
 
     @DeleteMapping("/{id}")

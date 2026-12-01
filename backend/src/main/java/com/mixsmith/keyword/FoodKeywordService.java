@@ -30,7 +30,7 @@ public class FoodKeywordService {
             throw new ApiException(ErrorCode.DUPLICATE, "이미 있는 키워드입니다.");
         }
         FoodKeyword saved = repository.save(FoodKeyword.create(
-                req.keyword(), req.aliases(), req.level(), req.description(), req.sourceUrl()));
+                req.keyword(), req.aliases(), req.level(), req.description(), req.sourceUrl(), req.linkedIngredient()));
         return FoodKeywordResponse.from(saved);
     }
 
@@ -41,7 +41,7 @@ public class FoodKeywordService {
         if (!k.getKeyword().equals(req.keyword().trim()) && repository.existsByKeyword(req.keyword().trim())) {
             throw new ApiException(ErrorCode.DUPLICATE, "이미 있는 키워드입니다.");
         }
-        k.update(req.keyword(), req.aliases(), req.level(), req.description(), req.sourceUrl()); // 변경 감지로 UPDATE
+        k.update(req.keyword(), req.aliases(), req.level(), req.description(), req.sourceUrl(), req.linkedIngredient()); // 변경 감지로 UPDATE
         return FoodKeywordResponse.from(k);
     }
 

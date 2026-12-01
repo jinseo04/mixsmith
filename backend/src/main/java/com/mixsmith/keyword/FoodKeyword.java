@@ -39,18 +39,29 @@ public class FoodKeyword extends BaseEntity {
     @Column(name = "source_url", nullable = false, length = 300)
     private String sourceUrl;
 
+    /** 이 키워드와 연결되는 성분 이름 (관리자 화면의 '연결 성분'). 예: 술 → 알코올. 비워 둘 수 있다 */
+    @Column(name = "linked_ingredient", length = 50)
+    private String linkedIngredient;
+
     public static FoodKeyword create(String keyword, String aliases, RiskLevel level, String description, String sourceUrl) {
+        return create(keyword, aliases, level, description, sourceUrl, null);
+    }
+
+    public static FoodKeyword create(String keyword, String aliases, RiskLevel level, String description,
+                                     String sourceUrl, String linkedIngredient) {
         FoodKeyword k = new FoodKeyword();
-        k.update(keyword, aliases, level, description, sourceUrl);
+        k.update(keyword, aliases, level, description, sourceUrl, linkedIngredient);
         return k;
     }
 
-    public void update(String keyword, String aliases, RiskLevel level, String description, String sourceUrl) {
+    public void update(String keyword, String aliases, RiskLevel level, String description, String sourceUrl,
+                       String linkedIngredient) {
         this.keyword = keyword.trim();
         this.aliases = aliases == null ? "" : aliases.trim();
         this.level = level;
         this.description = description;
         this.sourceUrl = sourceUrl;
+        this.linkedIngredient = linkedIngredient == null || linkedIngredient.isBlank() ? null : linkedIngredient.trim();
     }
 
     /** 대표어 + 별칭 */

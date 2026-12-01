@@ -25,4 +25,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
      */
     List<Product> findTop30ByTypeAndNameContainingAndCheckCountGreaterThanOrderByCheckCountDescNameAsc(
             ProductType type, String name, int minCount);
+
+    /** 이미 저장된 품목 중 이름에 검색어가 들어간 것 (공공 API가 느리거나 실패할 때 보여 줄 후보) */
+    List<Product> findTop20ByTypeAndNameContainingOrderByCheckCountDescNameAsc(ProductType type, String name);
+
+    /** 이 성분(들)이 들어 있는 저장된 품목. 성분 이름으로 검색할 때 쓴다 */
+    @Query("select distinct p from Product p join p.ingredients pi "
+            + "where p.type = :type and pi.ingredient.id in :ingredientIds")
+    List<Product> findByIngredientIds(@Param("type") ProductType type, @Param("ingredientIds") List<Long> ingredientIds);
 }

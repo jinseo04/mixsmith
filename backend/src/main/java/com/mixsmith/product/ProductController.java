@@ -30,6 +30,12 @@ public class ProductController {
         return productService.popularNames(type, q);
     }
 
+    /** GET /api/products/DRUG/202106954/taboo (공개) → 이 약과 함께 쓰면 안 되는 성분 이름 */
+    @GetMapping("/{type}/{externalId}/taboo")
+    public List<String> taboo(@PathVariable ProductType type, @PathVariable String externalId) {
+        return productService.tabooPartners(type, externalId);
+    }
+
     /** GET /api/products/DRUG/202106954 (공개) */
     @GetMapping("/{type}/{externalId}")
     public ProductDetailResponse detail(@PathVariable ProductType type, @PathVariable String externalId) {
