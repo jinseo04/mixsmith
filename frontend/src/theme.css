@@ -193,6 +193,16 @@ button.slot.more { border-style: solid; font-size: .7em; }
 .tabs-bar .tabs-line { border-bottom: 0; margin-bottom: 0; flex-wrap: wrap; }
 .tabs-bar .danger-outline { margin-left: auto; }
 
+/* ---- 판정 결과 '근거 표시 3종': 제목과 세 가지를 한 줄에 (간격·글자를 줄이고, 항목 안에서는 줄바꿈하지 않음) ---- */
+.legend { flex-wrap: wrap; gap: 6px 14px; padding: 9px 14px; font-size: 12.5px; }
+.legend > * { white-space: nowrap; flex-shrink: 0; }
+.legend .evidence { padding: 0 6px; margin-right: 5px; font-size: 11.5px; }
+
+/* ---- 품목 검색 페이지 번호: 넘치면 줄바꿈, '…'은 버튼과 같은 높이 ---- */
+.pager { flex-wrap: wrap; align-items: center; }
+.pager button { min-width: 36px; }
+.pager-gap { min-width: 20px; text-align: center; color: var(--muted); }
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }
@@ -209,6 +219,12 @@ button.slot.more { border-style: solid; font-size: .7em; }
   .preview-row { flex-direction: column; align-items: flex-start; padding: 16px; }
   .preview-inline { width: 100%; }
   .banner { padding: 16px; }
+  /* 좁은 화면: 한 줄에 안 들어가므로 제목 아래 세 가지를 차례로 */
+  .legend { flex-direction: column; align-items: flex-start; gap: 4px; }
+  /* 페이지 번호: 버튼을 조금 작게 해서 9칸(‹ 1 … 5 6 7 … 12 ›)이 한 줄에 */
+  .pager { gap: 4px; }
+  .pager button { min-width: 32px; padding: 6px 0; font-size: 13px; }
+  .pager-gap { min-width: 14px; }
   .banner .btn, .banner button { width: 100%; text-align: center; }
   /* 로그인하면 메뉴가 4개(판정 기록 포함)라 390px 폭에 들어가게 간격을 줄임 */
   .header nav { gap: 0; }
@@ -241,7 +257,8 @@ button.danger-outline:active:not(:disabled), .btn:active, .pill:active, .chip:ac
 .chip.static:active { transform: none; } /* 담은 품목 표시 칩은 버튼이 아니라 눌림 반응을 주지 않음 */
 
 /* 화면 전환: 짧게 나타남. 이전 화면은 바로 사라지므로 완전히 투명한 상태에서 시작하지 않는다(빈 화면 깜빡임 방지) */
-.page { animation: page-in var(--dur) var(--ease-out) both; }
+/* 화면 전환은 0.2초가 너무 빨라 0.32초로 (다른 움직임의 --dur 200ms는 그대로) */
+.page { animation: page-in 320ms var(--ease-out) both; }
 @keyframes page-in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes page-fade { from { opacity: .4; } to { opacity: 1; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
