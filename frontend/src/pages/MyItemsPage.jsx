@@ -129,14 +129,9 @@ export default function MyItemsPage() {
     <div className="my-page">
       <div className="title-row">
         <h1 className="page-title">내 복용 목록</h1>
-        <div className="actions-row">
-          {items.length > 0 && (
-            <button type="button" className="danger-outline" disabled={checking} onClick={() => setAskClear(true)}>목록 비우기</button>
-          )}
-          <button type="button" className="primary dark inline" onClick={() => setShowAdd(!showAdd)}>
-            {showAdd ? '닫기' : '+ 품목 추가'}
-          </button>
-        </div>
+        <button type="button" className="primary dark inline" onClick={() => setShowAdd(!showAdd)}>
+          {showAdd ? '닫기' : '+ 품목 추가'}
+        </button>
       </div>
       <ConfirmDialog open={askClear} title="복용 목록을 모두 비울까요?"
                      message={`복용 목록 ${items.length}개가 모두 삭제되고, 되돌릴 수 없어요. 판정 기록은 그대로 남아요.`}
@@ -172,13 +167,19 @@ export default function MyItemsPage() {
 
       <div className="split my">
         <section className="card">
-          <div className="tabs-line" role="tablist">
-            {TABS.map((t) => (
-              <button key={t.value} type="button" role="tab" aria-selected={tab === t.value}
-                      className={tab === t.value ? 'tab-line active' : 'tab-line'} onClick={() => setTab(t.value)}>
-                {t.label} <span className="count">{count(t.value)}</span>
-              </button>
-            ))}
+          {/* 탭 줄 오른쪽 끝에 '목록 비우기': 지우는 대상(이 목록) 바로 위에 둔다 */}
+          <div className="tabs-bar">
+            <div className="tabs-line" role="tablist">
+              {TABS.map((t) => (
+                <button key={t.value} type="button" role="tab" aria-selected={tab === t.value}
+                        className={tab === t.value ? 'tab-line active' : 'tab-line'} onClick={() => setTab(t.value)}>
+                  {t.label} <span className="count">{count(t.value)}</span>
+                </button>
+              ))}
+            </div>
+            {items.length > 0 && (
+              <button type="button" className="danger-outline" disabled={checking} onClick={() => setAskClear(true)}>목록 비우기</button>
+            )}
           </div>
 
           {loading && <p className="muted">불러오는 중…</p>}

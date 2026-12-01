@@ -187,6 +187,12 @@ button.slot.more { border-style: solid; font-size: .7em; }
 .answer-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 6px !important; }
 .answer-foot a { font-weight: 700; }
 
+/* ---- 내 복용 목록: 탭 줄 오른쪽 끝에 '목록 비우기' (밑줄은 탭 줄과 버튼 아래로 한 줄) ---- */
+.tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.tabs-bar .tabs-line { border-bottom: 0; margin-bottom: 0; flex-wrap: wrap; }
+.tabs-bar .danger-outline { margin-left: auto; }
+
 /* ---- 휴대폰 너비 ---- */
 @media (max-width: 640px) {
   .main { padding: 0 16px; margin-top: 16px; }
