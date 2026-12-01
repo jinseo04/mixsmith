@@ -10,6 +10,23 @@ import { TYPE_FILTERS, searchProducts } from '../searchApi.js';
 import { suggestNames } from '../similar.js';
 
 const PAGE_SIZE = 5;
+const GAP = 'gap';
+
+/**
+ * 페이지 번호를 다 보여 주면 결과가 많을 때 버튼이 카드 밖으로 넘친다.
+ * 처음·끝 페이지와 지금 페이지 앞뒤 1개만 보여 주고 나머지는 '…'로 줄인다. 예: 1 … 4 5 6 … 12
+ */
+function pageList(page, count) {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const start = Math.max(2, Math.min(page - 1, count - 4));
+  const end = Math.min(count - 1, Math.max(page + 1, 5));
+  const list = [1];
+  if (start > 2) list.push(GAP);
+  for (let n = start; n <= end; n++) list.push(n);
+  if (end < count - 1) list.push(GAP);
+  list.push(count);
+  return list;
+}
 const DELAY = 300;
 const MIN_LENGTH = 2;
 
@@ -245,10 +262,12 @@ export default function SearchPage() {
           {total > PAGE_SIZE && (
             <nav className="pager" aria-label="검색 결과 페이지">
               <button type="button" className="outline" disabled={page === 1} onClick={() => setPage(page - 1)} aria-label="이전 페이지">‹</button>
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-                <button key={n} type="button" className={n === page ? 'outline current' : 'outline'}
-                        aria-current={n === page ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>
-              ))}
+              {pageList(page, pageCount).map((n, i) => (n === GAP
+                ? <span key={`gap${i}`} className="pager-gap" aria-hidden="true">…</span>
+                : (
+                  <button key={n} type="button" className={n === page ? 'outline current' : 'outline'}
+                          aria-current={n === page ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>
+                )))}
               <button type="button" className="outline" disabled={page === pageCount} onClick={() => setPage(page + 1)} aria-label="다음 페이지">›</button>
             </nav>
           )}
