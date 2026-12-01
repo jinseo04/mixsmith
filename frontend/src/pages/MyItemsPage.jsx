@@ -140,7 +140,7 @@ export default function MyItemsPage() {
       <section className={`banner-check ${head ? head.cls : 'unknown'}`}>
         <SignalLight cls={head ? head.cls : 'unknown'} horizontal />
         <div className="banner-text">
-          {checking && <strong>점검 중… (공공 API 조회)</strong>}
+          {checking && <strong>점검 중…</strong>}
           {!checking && head && (
             <>
               <strong>현재 목록 점검: {head.label}{check.issues.length > 0 && ` ${check.issues.length}건`}</strong>

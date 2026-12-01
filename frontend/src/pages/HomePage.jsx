@@ -130,7 +130,7 @@ export default function HomePage() {
             {!member && ' 로그인 없이 쓸 수 있고, 넣은 품목은 서버에 저장되지 않아요.'}
           </span>
           <button type="button" className="primary dark inline" disabled={items.length < 2 || checking} onClick={check}>
-            {checking ? '확인 중… (공공 API 조회)' : '확인하기'}
+            {checking ? '확인 중…' : '확인하기'}
           </button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
