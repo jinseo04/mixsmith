@@ -2,7 +2,7 @@
 
 약·영양제·음식을 담으면 함께 먹어도 되는지 판정해 주는 웹 서비스입니다. 백엔드(Spring Boot, 8080)와 프론트엔드(React + Vite, 5173)로 나뉘어 있고, ERD · REST API 명세의 결정 사항(테이블 7개, API 18개, JWT, CORS, 공공 API 6종)을 구현했습니다.
 
-> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 46개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). Windows는 아직 확인하지 못했습니다. 에러가 나면 메시지를 그대로 공유해 주세요.
+> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 51개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). Windows는 아직 확인하지 못했습니다. 에러가 나면 메시지를 그대로 공유해 주세요.
 
 ```
 mixsmith/
@@ -185,6 +185,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 - 약 성분을 한글로 보여 주는 방법(허가정보는 영문만 줌 → 식약처 주성분 상세 4만여 제품으로 영문→한글 사전을 미리 만듦, 비교는 계속 영문) → `IngredientKoDictionary`, `KoreanNamePairing`, 생성기 `src/test/.../tools/IngredientKoDictionaryBuilder`
 - '수술'에서 '술'을 찾는 오탐 방지 → `KeywordMatcher`
 - '일부 확인 불가'를 '안전'으로 보여 주지 않는 규칙(판정 기록 목록 포함) → `ResultView`, `CheckHistory.complete`, `frontend/src/labels.js`의 `levelOf`
+- 판정하지 않는 조합(약 ↔ 영양제, 영양제 ↔ 음식, 음식 ↔ 음식)을 '안전'으로 오해하지 않게 하는 안내 → `CheckEngine.notCompared`, 응답의 `notCompared`, `labels.js`의 `answerOf`, `ResultView` (테스트 `NotComparedTest`)
 - 로그인 실패 시 이메일·비밀번호 중 무엇이 틀렸는지 알려 주지 않는 이유(계정 존재 여부 노출 방지) → `AuthService.login`, `LoginPage`
 - 검색창 디바운스(글자마다 공공 API를 부르지 않음)와 늦게 온 응답 무시 → `ProductSearch`의 `AUTO_SEARCH_DELAY`, `lastRequest`
 - 인기 이름 추천: 판정 횟수 칸 + Spring Data 메서드 이름 쿼리, 괄호 속 성분명은 비교에서 제외 → `ProductRepository`, `PopularNameRanker`

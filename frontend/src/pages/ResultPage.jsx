@@ -26,7 +26,7 @@ export default function ResultPage() {
     if (result) return;
     const items = queryToItems(params.get('items'));
     if (items.length < 2) {
-      navigate('/', { replace: true }); // 판정할 품목이 없으면 메인으로
+      navigate('/', { replace: true, state: { scrollTo: 'ask' } }); // 판정할 품목이 없으면 메인으로
       return;
     }
     setLoading(true);
@@ -80,7 +80,7 @@ export default function ResultPage() {
 
   return (
     <div className="result-page">
-      <p className="crumbs"><Link to="/">조합 확인</Link> › 판정 결과</p>
+      <p className="crumbs"><Link to="/" state={{ scrollTo: 'ask' }}>조합 확인</Link> › 판정 결과</p>
       {loading && (
         <section className="card">
           <p className="muted">공공 API에서 성분을 불러와 비교하고 있어요. 처음에는 조금 걸려요…</p>
@@ -89,14 +89,14 @@ export default function ResultPage() {
       {error && (
         <section className="card">
           <p className="error">{error}</p>
-          <Link to="/">← 조합 확인으로 돌아가기</Link>
+          <Link to="/" state={{ scrollTo: 'ask' }}>← 조합 확인으로 돌아가기</Link>
         </section>
       )}
       {result && (
         <>
           <ResultView result={result} />
           <div className="actions-row">
-            <button type="button" className="outline" onClick={() => navigate('/')}>다시 확인하기</button>
+            <button type="button" className="outline" onClick={() => navigate('/', { state: { scrollTo: 'ask' } })}>다시 확인하기</button>
             <button type="button" className="outline" onClick={copyLink}>결과 링크 복사</button>
             <button type="button" className="primary dark inline" disabled={saving} onClick={saveToMyList}>
               {saving ? '저장 중…' : member ? '이 조합을 내 목록에 저장' : '이 조합을 내 목록에 저장 (로그인 필요)'}

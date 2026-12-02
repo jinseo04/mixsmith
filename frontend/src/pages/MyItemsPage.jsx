@@ -146,6 +146,7 @@ export default function MyItemsPage() {
               <strong>현재 목록 점검: {head.label}{check.issues.length > 0 && ` ${check.issues.length}건`}</strong>
               <div className="muted">
                 {check.issues[0]?.description || (check.complete ? '발견된 문제가 없어요' : '일부 항목을 확인하지 못했어요')}
+                {check.notCompared?.length > 0 && ` · ${check.notCompared[0]}`}
                 {checkedAt && ` · 마지막 점검 ${formatDateTime(checkedAt.toISOString())}`}
               </div>
             </>

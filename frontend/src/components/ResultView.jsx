@@ -34,7 +34,10 @@ export default function ResultView({ result, showSaved = true }) {
         <SignalLight cls={head.cls} />
         <div>
           <div className="muted small">종합 판정</div>
-          <h2 className="verdict-title">{HEADLINE[head.cls]}</h2>
+          {/* 비교하지 않은 조합이 섞여 있으면 '문제가 없다'고 단정하지 않는다 */}
+          <h2 className="verdict-title">
+            {head.cls === 'safe' && result.notCompared?.length > 0 ? '안전 — 비교한 조합에서는 문제가 없어요' : HEADLINE[head.cls]}
+          </h2>
           <p className="muted">
             위험 {sum.danger}건 · 주의 {sum.caution}건 · {sum.products}개 품목 · 성분 {sum.ingredients}개 분석
           </p>
@@ -69,6 +72,15 @@ export default function ResultView({ result, showSaved = true }) {
           </p>
         </article>
       ))}
+
+      {result.notCompared?.length > 0 && (
+        <div className="not-compared-box">
+          <strong>비교하지 않은 조합</strong>
+          <ul className="not-compared">
+            {result.notCompared.map((n) => <li key={n}>{n}</li>)}
+          </ul>
+        </div>
+      )}
 
       {result.warnings.length > 0 && (
         <div className="warnings">

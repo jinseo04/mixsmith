@@ -191,6 +191,9 @@ export default function SearchPage() {
             </div>
             <button type="submit" className="primary dark inline" disabled={loading}>{loading ? '검색 중…' : '검색'}</button>
           </div>
+          <p className="search-status muted small" aria-live="polite">
+            {loading ? '검색 중…' : results === null ? '검색어를 2글자 이상 입력해 주세요.' : `검색 결과 ${total}건`}
+          </p>
         </form>
         <div className="filter-row">
           <div className="pills" role="group" aria-label="품목 종류">
@@ -201,15 +204,13 @@ export default function SearchPage() {
               </button>
             ))}
           </div>
-          <span className="muted small">데이터: 약 허가정보·e약은요·DUR / 영양제 건강기능식품 / 음식 식품영양성분 DB (공공 API)</span>
         </div>
+        <p className="search-source muted small">데이터: 약 허가정보·e약은요·DUR / 영양제 건강기능식품 / 음식 식품영양성분 DB (공공 API)</p>
       </section>
 
       <div className="split">
         <section className="card">
-          <div className="muted small">
-            {loading ? '검색 중…' : results === null ? '검색어를 2글자 이상 입력해 주세요.' : `검색 결과 ${total}건`}
-          </div>
+          {results === null && !loading && !error && <p className="muted">검색하면 결과가 여기에 나와요.</p>}
           {error && <p className="error">{error}</p>}
           {results && results.length === 0 && !error && (
             <p className="muted">검색 결과가 없어요. 성분명으로 검색해 보세요.{type === 'FOOD' ? ' (음식은 식품 이름으로 찾아요. 예: 자몽주스, 맥주)' : ''}</p>
