@@ -50,3 +50,4 @@
 ## 확인 못 한 것
 
 - (DUR 병용금기 실제 응답 확인은 `fix/dur-taboo-ingredient`에서 완료)
+| SH0315 | `feature/hero-sections` | 메인 화면 개편(시범): 구역별 스냅 스크롤·처방전 히어로, 조합 확인 팝업(`AskDialog`)·`AskPanel` 분리, 헤더/검색 화면 문구 정리. 판정 결과에 "비교하지 않는 조합" 안내(`notCompared`) 포함 | `npm run build`와 데스크톱 폭 화면 확인만 함. 확인 못 함: 휴대폰 너비, 로그인 상태 화면, 팝업 안 판정 흐름. 디자인은 시범이라 바뀔 수 있음 |
