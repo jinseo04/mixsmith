@@ -3,7 +3,7 @@ spring:
   config:
     import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:mysql://localhost:3306/mixsmith?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: ${DB_URL:jdbc:mysql://localhost:3306/mixsmith?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}   # 배포 서버는 .env의 DB_URL로 바꾼다
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
   jpa:
@@ -16,7 +16,7 @@ spring:
     show-sql: false
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 jwt:
   secret: ${JWT_SECRET:mixsmith-dev-secret-key-please-change-0123456789}
@@ -25,7 +25,7 @@ jwt:
 app:
   cors:
     enabled: ${CORS_ENABLED:true}        # false로 실행하면 CORS 에러를 재현할 수 있다
-    allowed-origin: http://localhost:5173
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
   admin:
     email: ${ADMIN_EMAIL:admin@mixsmith.local}
     password: ${ADMIN_PASSWORD:admin1234!}
