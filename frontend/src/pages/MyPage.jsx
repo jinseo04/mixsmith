@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Field from '../components/Field.jsx';
@@ -58,6 +58,8 @@ export default function MyPage() {
               {m.label} <span aria-hidden="true">›</span>
             </button>
           ))}
+          {/* 관리자 계정만: 관리자 화면으로 가는 길은 헤더가 아니라 여기에 둔다 */}
+          {member.role === 'ADMIN' && <Link to="/admin" className="menu-item admin-link"><span className="admin-link-text">관리자 화면</span> <span aria-hidden="true">›</span></Link>}
           <button type="button" className={section === 'withdraw' ? 'menu-item danger active' : 'menu-item danger'}
                   onClick={() => setSection('withdraw')}>회원 탈퇴</button>
         </nav>

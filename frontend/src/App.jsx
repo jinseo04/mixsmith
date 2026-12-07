@@ -98,10 +98,8 @@ export default function App() {
           <div className="user">
             {member ? (
               <>
-                {member.role === 'ADMIN' && <Link to="/admin">관리자</Link>}
                 <NavLink to="/mypage" className="me">
                   <span className="avatar small" aria-hidden="true" />
-                  {/* 관리자는 바로 옆의 '관리자' 링크로 구분되므로 닉네임 뒤에 따로 표시하지 않는다 */}
                   {member.nickname} 님
                 </NavLink>
                 <button type="button" className="link" onClick={() => { logout(); navigate('/'); }}>로그아웃</button>
