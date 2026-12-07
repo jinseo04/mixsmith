@@ -24,3 +24,6 @@ frontend/dist/
 # Claude Code 개인 설정
 .claude/settings.local.json
 .claude/*.local.*
+
+# Claude Code 작업 지침 (각자 로컬에만 둠)
+CLAUDE.md
