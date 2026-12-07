@@ -7,8 +7,7 @@
 ```
 mixsmith/
 ├─ backend/     Spring Boot 3 · JPA · MySQL · JWT   (포트 8080)
-├─ frontend/    React 18 · Vite                      (포트 5173)
-└─ artifact/    화면 미리보기용 목업 (mixsmith.html, 서버 없이 브라우저에서 열림)
+└─ frontend/    React 18 · Vite                      (포트 5173)
 ```
 
 ## 빠른 시작 (클론부터 실행까지)
