@@ -539,3 +539,21 @@ html.paged .rx { width: clamp(280px, 38vw, 400px); height: clamp(220px, 30vh, 30
 
 .search-status { margin: 8px 2px 0; }
 .search-source { margin: 10px 2px 0; }
+
+/* 아이콘만 있는 둥근 버튼 (새로고침 등). 불러오는 중에는 아이콘이 돈다 */
+.icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.icon-btn:hover:not(:disabled) { color: var(--brand); border-color: var(--brand); }
+.icon-btn:disabled { cursor: default; }
+.icon-btn.spinning svg { animation: icon-spin .8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.spinning svg { animation: none; } }
+
+/* 마이페이지 메뉴에 <a>(관리자 화면 링크)를 버튼과 같은 모양으로 */
+a.menu-item { text-decoration: none; font: inherit; box-sizing: border-box; }
+a.menu-item:hover { background: var(--brand-soft); }
+a.menu-item.admin-link .admin-link-text { color: var(--brand); font-weight: 700; }
+
+/* 관리자 화면은 서비스와 다른 글꼴(IBM Plex Sans KR)을 써서 '관리용 화면'임을 구분한다 */
+.admin { font-family: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+.admin button, .admin input, .admin select, .admin textarea { font-family: inherit; }
+.admin-bar strong { letter-spacing: -.01em; }

@@ -30,7 +30,7 @@ export default function AdminPage() {
   if (forbidden) {
     return (
       <div className="admin">
-        <header className="admin-bar"><strong>믹스미스 관리자</strong><Link to="/">서비스로 이동</Link></header>
+        <header className="admin-bar"><strong>관리자 페이지</strong><Link to="/">서비스로 이동</Link></header>
         <section className="card narrow"><h2>관리자 화면</h2><p className="error">관리자만 들어올 수 있는 화면이에요.</p></section>
       </div>
     );
@@ -39,8 +39,8 @@ export default function AdminPage() {
   return (
     <div className="admin">
       <header className="admin-bar">
-        <strong>믹스미스 관리자</strong>
-        <span>[{member?.nickname || '관리자'} 계정] · ADMIN &nbsp;<Link to="/">서비스로 이동</Link></span>
+        <strong>관리자 페이지</strong>
+        <Link to="/">서비스로 이동</Link>
       </header>
       <div className="admin-body">
         <aside className="admin-side" aria-label="관리 메뉴">
@@ -70,10 +70,12 @@ function StatsSection({ onError, toast }) {
 
   const load = () => {
     setLoading(true);
+    // 응답이 너무 빨라도 아이콘이 한 바퀴는 도는 게 보이도록 최소 0.7초는 '불러오는 중'으로 둔다
+    const minSpin = new Promise((resolve) => setTimeout(resolve, 700));
     api.get('/admin/stats')
       .then((res) => setStats(res.data))
       .catch((err) => { if (!onError(err)) toast.error(errorMessage(err)); })
-      .finally(() => setLoading(false));
+      .finally(() => minSpin.then(() => setLoading(false)));
   };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -85,7 +87,11 @@ function StatsSection({ onError, toast }) {
         <h2>API 호출 현황</h2>
         <div className="actions-row">
           <span className="muted small">{stats ? `${stats.date} (서버를 켠 뒤의 집계)` : ''}</span>
-          <button type="button" className="outline" disabled={loading} onClick={load}>{loading ? '불러오는 중…' : '새로고침'}</button>
+          <button type="button" className={`icon-btn${loading ? ' spinning' : ''}`} disabled={loading} onClick={load} aria-label="새로고침" title="새로고침">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />
+            </svg>
+          </button>
         </div>
       </div>
 

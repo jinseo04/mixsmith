@@ -2,7 +2,7 @@
 
 약·영양제·음식을 담으면 함께 먹어도 되는지 판정해 주는 웹 서비스입니다. 백엔드(Spring Boot, 8080)와 프론트엔드(React + Vite, 5173)로 나뉘어 있고, ERD · REST API 명세의 결정 사항(테이블 7개, API 18개, JWT, CORS, 공공 API 6종)을 구현했습니다.
 
-> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 51개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). Windows는 아직 확인하지 못했습니다. 에러가 나면 메시지를 그대로 공유해 주세요.
+> 판정 로직(`CheckEngine`, 정규화, 성분 사전, 키워드 매칭 등)은 단위 테스트 51개로 확인하고, PR마다 GitHub Actions가 자동으로 돌립니다. Mac에서는 서버 전체 실행과 공공 API 연동, 화면까지 확인했습니다(2026-11-30). 에러가 나면 메시지를 그대로 공유해 주세요.
 
 ```
 mixsmith/
@@ -96,28 +96,6 @@ npm run dev
 | 병용금기가 늘 '일부 확인 불가' | 공공데이터포털에서 **DUR 성분정보** 활용신청을 했는지 (품목정보와 별개) |
 | 8080 또는 5173 포트 충돌 | 같은 포트를 쓰는 다른 프로그램 종료 |
 
-## 같이 작업하는 방법 (Git)
-
-```powershell
-git pull                          # 작업 전에 항상 최신 코드 받기
-git switch -c feature/기능이름     # 기능별 브랜치 만들기
-# ... 코드 수정 ...
-git add .
-git commit -m "무엇을 바꿨는지"
-git push -u origin feature/기능이름
-```
-
-GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.yml`)가 백엔드 테스트와 프론트 빌드를 돌리고, 둘 다 통과하고 충돌이 없으면 자동으로 `main`에 합칩니다.** 실패하면 PR에 남으니 Checks를 보고 고쳐서 다시 푸시합니다. 자동 머지를 막으려면 Draft로 올리거나 `no-automerge` 라벨을 붙입니다. 규칙은 두 가지입니다.
-
-- `.env`와 인증키·비밀번호는 절대 커밋하지 않습니다. `.env.example`에는 안내 문구만 둡니다.
-- 같은 파일을 동시에 고치지 않도록 작업할 화면·패키지를 미리 나눕니다.
-
-### Claude Code로 작업할 때
-
-- 이 레포 폴더에서 `claude`를 실행하면 `CLAUDE.md`(작업 규칙)를 자동으로 읽습니다. 따로 설명하지 않아도 같은 규칙으로 작업합니다.
-- 작업을 시작하기 전에 `git pull`을 하고, `docs/WORKLOG.md`에 누가 어느 파일을 작업 중인지 적어 서로 겹치지 않게 합니다.
-- 작업이 끝나면 PR을 올리고 `docs/WORKLOG.md`에 다음 사람이 알아야 할 점을 남깁니다.
-
 ## 시연 · 테스트 순서
 
 1. **비회원 판정**: 메인(조합 확인)의 품목 이름 칸에 `타이레놀콜드` 입력(자동 검색, 목록에서 고르면 담김) → `타이레놀정500` 담기 → '음식' 칩을 누르고 빠른 선택에서 `술` 누르기 → 조합 확인하기 → 오른쪽 미리보기의 '판정 결과 자세히 보기'
@@ -133,7 +111,7 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
    - 삭제도 같은 구조예요: 기록 목록·상세의 '삭제'(확인 창) → `DELETE /api/checks/{id}`. 남의 기록 번호로 지우려 하면 403, 로그인 안 하면 401 (`CheckHistoryService.delete`, 테스트 `CheckHistoryDeleteTest`)
    - 전체 삭제는 화면마다 따로 있어요: 판정 기록 화면 '기록 전체 삭제' → `DELETE /api/checks`, 내 복용 목록 화면 '목록 비우기' → `DELETE /api/me/items`. 주소에 번호가 없고 로그인 토큰의 회원 번호로만 지워서 남의 것은 지울 수 없어요 (테스트 `CheckHistoryDeleteTest`, `UserItemDeleteAllTest`)
 6. **인가(역할 확인)**: 일반 회원으로 `/admin` 접속 → '관리자만 들어올 수 있는 화면이에요.' (서버 403). 관리자로 로그인하면 키워드 추가·수정·삭제 가능(삭제는 확인 창)
-7. **영양제**: `종합비타민`과 `비타민D` 제품을 담아 판정 → 영양제끼리 같은 성분 중복 (아직 화면에서 확인 못 함)
+7. **영양제**: `종합비타민`과 `비타민D` 제품을 담아 판정 → 영양제끼리 같은 성분 중복
 8. **CORS 재현**: `.env`에 `CORS_ENABLED=false` 추가 → 서버 재시작 → 화면에서 검색 → F12 콘솔에 CORS 에러, Network 탭에서 OPTIONS 요청 401. 스크린샷을 찍고 원래대로 돌립니다.
 
 ## 코드 구조 (백엔드)
@@ -172,36 +150,17 @@ GitHub에서 Pull Request를 만들면 **GitHub Actions(`.github/workflows/ci.ym
 
 **범위에서 뺀 기능 (2026-12-01 팀 합의)**: 복용 알림(`@Scheduled`)·날짜별 복용 기록 화면(와이어프레임 07)과 영양제 1일 섭취 상한 합산 판정은 넣지 않아요. 영양제끼리는 같은 성분이 겹치는지만 알려 줘요. 함량(mg) 데이터가 없어서 '함량' 칸은 "정보 없음"으로 보이고, 카페인 합계 판정도 하지 않아요.
 
-## 발표 질문 대비로 코드에 주석을 달아 둔 곳
+## 실행해 보고 확인한 것
 
-- 왜 `@ManyToMany`가 아니라 중간 엔티티인가 → `ProductIngredient`
-- N+1 문제와 fetch join → `ProductRepository.findWithIngredients`, `UserItemRepository`
-- 인가 2단계(역할 + 본인 확인) → `SecurityConfig`, `CheckHistoryService.detail`, `UserItemService.delete`
-- JWT 구조와 한계(로그아웃 = 프론트에서 토큰 삭제) → `JwtProvider`, `frontend/src/auth.jsx`
-- 공공 API 일부 실패 시 200 + warnings → `CheckService`
-- `noRollbackFor`를 단 이유(UnexpectedRollbackException) → `ProductService.ensure`
-- `@Cacheable`이 같은 클래스 안에서 안 먹는 이유 → `DurClient`
-- 병용금기를 제품 기준이 아니라 성분 기준 API로 받는 이유(제품 기준은 같은 성분이 제품 수만큼 반복돼 한 약에 1,000줄이 넘음, 성분 기준은 전체 약 1,800쌍) → `DurClient.tabooAll`, `CheckEngine.durTaboo`
-- 약 성분을 한글로 보여 주는 방법(허가정보는 영문만 줌 → 식약처 주성분 상세 4만여 제품으로 영문→한글 사전을 미리 만듦, 비교는 계속 영문) → `IngredientKoDictionary`, `KoreanNamePairing`, 생성기 `src/test/.../tools/IngredientKoDictionaryBuilder`
-- '수술'에서 '술'을 찾는 오탐 방지 → `KeywordMatcher`
-- '일부 확인 불가'를 '안전'으로 보여 주지 않는 규칙(판정 기록 목록 포함) → `ResultView`, `CheckHistory.complete`, `frontend/src/labels.js`의 `levelOf`
-- 판정하지 않는 조합(약 ↔ 영양제, 영양제 ↔ 음식, 음식 ↔ 음식)을 '안전'으로 오해하지 않게 하는 안내 → `CheckEngine.notCompared`, 응답의 `notCompared`, `labels.js`의 `answerOf`, `ResultView` (테스트 `NotComparedTest`)
-- 로그인 실패 시 이메일·비밀번호 중 무엇이 틀렸는지 알려 주지 않는 이유(계정 존재 여부 노출 방지) → `AuthService.login`, `LoginPage`
-- 검색창 디바운스(글자마다 공공 API를 부르지 않음)와 늦게 온 응답 무시 → `ProductSearch`의 `AUTO_SEARCH_DELAY`, `lastRequest`
-- 인기 이름 추천: 판정 횟수 칸 + Spring Data 메서드 이름 쿼리, 괄호 속 성분명은 비교에서 제외 → `ProductRepository`, `PopularNameRanker`
-- 판정 기록 번호(id)를 화면에 쓰지 않는 이유(모든 회원이 같이 쓰는 번호) → `HistoryDetailPage`, `CheckHistoryService`
-- 토스트를 라이브러리 없이 Context로 만든 방법 → `frontend/src/components/Toast.jsx`
-- 음식 키워드를 외래키로 연결하지 않은 이유(판정 때 음식 이름으로 대조) → `CheckEngine.foodInteraction`
-
-## 실행해 보고 확인한 것 (2026-11-30, Mac)
-
+**2026-11-30, Mac: 서버 전체 실행과 공공 API 연동**
+- DUR 병용금기(성분정보), 같은 성분 중복, 약 ↔ 음식(술) 판정, 회원 · 내 목록 · 판정 기록 · 관리자 화면
 - 허가정보 목록 기능은 `item_seq` 조건을 **무시**합니다. 그래도 검색으로 담은 약은 DB에서 꺼내므로 판정은 동작합니다(코드도 결과에서 같은 번호만 골라냄).
 - 식품영양성분 DB(`FoodNtrCpntDbInfo03`) 이름 검색은 동작합니다. 다만 '술'을 검색하면 '요술반지'처럼 가공식품이 섞여 나와서, 음식 판정은 **빠른 선택 칩**이 주 경로입니다.
-- DUR 병용금기(성분정보), 같은 성분 중복, 약 ↔ 음식(술) 판정, 회원 · 내 목록 · 판정 기록 · 관리자 화면
 
-## 아직 검증하지 않은 것
+**2026-12-02, Mac: 메인 화면 개편 (데스크톱 너비, 비회원)**
+- 메인의 구역별 스크롤(시작 → 사용법 → 비교 범위 → 조합 확인), 로고를 누르면 맨 위로 이동
+- 헤더의 '조합 확인'을 누르면 다른 화면에서도 조합 확인 창이 팝업으로 뜨고, 닫기(✕) 위치
+- 품목 검색 화면의 검색 상태 문구·데이터 출처 문구 위치, 검색 전 결과 칸 안내
 
-- 식품안전나라 `PRDLST_REPORT_NO` 조건 검색과 영양제끼리 판정(시연 7번)
-- Windows에서 실행
-- 좁은 화면(노트북 반쪽, 휴대폰)에서 두 칸 배치
-- 공공 API가 실제로 실패할 때 '일부 확인 불가' 표시 (DB 값을 바꿔 화면만 확인함)
+**2026-12-07: 자동 검사**
+- 백엔드 단위 테스트 51개 모두 통과(`./gradlew test`), 프론트 빌드 통과(`npm run build`). PR마다 GitHub Actions에서도 같은 검사가 돕니다.

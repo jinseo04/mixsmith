@@ -186,7 +186,7 @@ export default function MyItemsPage() {
           {loading && <p className="muted">불러오는 중…</p>}
           {error && <p className="error">{error}</p>}
           {!loading && !error && items.length === 0 && (
-            <p className="muted">아직 없어요. 위의 '+ 품목 추가'를 눌러 검색해 추가해 주세요.</p>
+            <p className="muted">아직 추가한 항목 없어요.<br />위의 '+ 품목 추가'를 눌러 검색해 주세요.</p>
           )}
           {!loading && items.length > 0 && shown.length === 0 && <p className="muted">이 종류의 품목이 없어요.</p>}
 
